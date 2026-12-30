@@ -1,0 +1,49 @@
+"use client";
+
+import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
+import { shortenAddress } from "@hushpot/domain";
+import { useEffect } from "react";
+import { NetworkChip } from "@/shared/brand/network-chip";
+import { TokenLogo } from "@/shared/brand/token-logo";
+import { WalletAvatar } from "@/shared/brand/wallet-avatar";
+import { useReveal } from "@/shared/lib/use-reveal";
+import { useWalletStore } from "@/shared/stores/wallet-store";
+import { SealedAmount } from "@/shared/ui/sealed-amount";
+
+export function WalletSummary() {
+  const account = useWalletStore((state) => state.account);
+  const balances = useWalletStore((state) => state.balances);
+  const loadBalances = useWalletStore((state) => state.loadBalances);
+  const [revealed, setRevealed] = useReveal();
+
+  useEffect(() => {
+    void loadBalances();
+  }, [loadBalances]);
+
+  return (
+    <div className="flex items-center gap-2">
+      <span className="hidden lg:block">
+        <NetworkChip />
+      </span>
+      <div className="flex h-10 items-center gap-1 rounded-full bg-paper pr-1 pl-3 text-sm ring-1 ring-line">
+        <span className="pr-1.5">
+          <TokenLogo token="cUSDC" size={18} />
+        </span>
+        <SealedAmount value={revealed ? (balances?.privateUsdc ?? null) : null} seed={account} />
+        <button
+          type="button"
+          onClick={() => setRevealed((current) => !current)}
+          aria-pressed={revealed}
+          aria-label={revealed ? "Hide balance" : "Reveal balance"}
+          className="grid size-8 place-items-center rounded-full text-slate transition-colors hover:bg-mist hover:text-ink"
+        >
+          {revealed ? <EyeSlashIcon size={16} /> : <EyeIcon size={16} />}
+        </button>
+        <span className="flex items-center gap-2 rounded-full bg-mist p-1 lg:pr-3">
+          <WalletAvatar address={account} size={24} />
+          <span className="hidden font-mono text-xs text-slate lg:block">{shortenAddress(account)}</span>
+        </span>
+      </div>
+    </div>
+  );
+}
