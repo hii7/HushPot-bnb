@@ -10,7 +10,7 @@ export function Closing() {
         className="absolute top-1/2 left-1/2 w-[max(36rem,94vw)] max-w-[86rem] -translate-1/2 text-ink/9"
       />
       <div className="page-width relative grid justify-items-center gap-6 text-center">
-        <h2 data-part="heading" className="serif-display max-w-[6.5em] lg:text-[7.5rem]">Give your agent a private pot</h2>
+        <h2 data-part="heading" className="landing-display max-w-[8em] lg:text-[6.25rem]">Give your agent a private pot</h2>
         <div data-part="action" className="grid justify-items-center gap-6">
         <ButtonLink href="/flows/new" variant="accent" size="lg">
           Create a flow

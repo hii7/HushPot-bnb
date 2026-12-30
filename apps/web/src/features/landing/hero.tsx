@@ -20,7 +20,7 @@ export function Hero() {
       </div>
       <div className="page-width relative flex h-full flex-col items-center text-center">
         <div data-part="opening" className="grid justify-items-center gap-5 pt-[calc(var(--bubble)*0.265)] text-white">
-          <h1 className="serif-display max-w-[11em] animate-focus">Let AI run payroll without seeing a salary</h1>
+          <h1 className="landing-display max-w-[12em] animate-focus">Let AI run payroll without seeing a salary</h1>
           <p className="max-w-[25em] animate-focus text-lead text-balance [animation-delay:120ms]">
             Lock who gets paid. HushPot encrypts how much.
           </p>

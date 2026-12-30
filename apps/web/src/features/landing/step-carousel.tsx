@@ -38,7 +38,7 @@ function Card({ card, offset }: { card: StepCard; offset: number }) {
       transition={glide}
     >
       <DotMatrix rows={card.dots} className="h-14 text-seal" />
-      <h3 className="mt-auto font-serif text-[2.75rem] leading-none tracking-[-0.03em]">{card.title}</h3>
+      <h3 className="mt-auto text-[2.375rem] leading-none tracking-[-0.05em]">{card.title}</h3>
       <p className="mt-4 min-h-24 text-pretty text-ink/70">{card.text}</p>
       <span className="mt-4 flex items-center gap-2 text-sm">
         <BrandLogo name={card.brand} size={24} />

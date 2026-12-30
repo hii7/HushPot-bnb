@@ -68,7 +68,7 @@ export function ViewerOrbits() {
         <OrbitLines />
         <div className="relative mx-auto grid max-w-[24rem] justify-items-center gap-4 px-6 text-center lg:max-w-[26rem]">
           <OutlineTag>Who sees what</OutlineTag>
-          <h2 data-part="heading" className="serif-headline">Everyone sees only their part</h2>
+          <h2 data-part="heading" className="landing-headline">Everyone sees only their part</h2>
           <p data-part="lead" className="text-lead text-balance text-ink/70">Amounts are private. Wallets and timing stay public on BNB Chain.</p>
         </div>
         <ul className="relative mt-14 grid justify-items-center gap-9 sm:grid-cols-2 lg:contents">

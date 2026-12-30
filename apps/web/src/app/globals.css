@@ -61,23 +61,17 @@
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --font-serif: var(--font-instrument), "Times New Roman", serif;
-}
-
-@utility serif-display {
-  font-family: var(--font-instrument), "Times New Roman", serif;
-  font-size: clamp(2.875rem, 5.4vw, 5rem);
-  line-height: 0.94;
-  letter-spacing: -0.035em;
+@utility landing-display {
+  font-size: clamp(2.125rem, 4.8vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
   text-wrap: balance;
 }
 
-@utility serif-headline {
-  font-family: var(--font-instrument), "Times New Roman", serif;
-  font-size: clamp(2.5rem, 4.4vw, 4rem);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
+@utility landing-headline {
+  font-size: clamp(2rem, 3.8vw, 3.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.052em;
   text-wrap: balance;
 }
 
