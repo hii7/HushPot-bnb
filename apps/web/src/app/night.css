@@ -1,0 +1,87 @@
+@custom-variant night (html:is([data-mode="dark"], :not([data-mode]):has([data-theme="night"]:not([style*="display: none"]))) &);
+
+@utility dock-strip {
+  background: linear-gradient(100deg, #f3edf3, #e9e8fb 45%, #f3e6f6 80%, #fae7f0);
+
+  @variant night {
+    background: linear-gradient(100deg, #453d45, #3a3349 45%, #46304a 80%, #54304a);
+  }
+}
+
+@utility glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity 400ms var(--ease-settle);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+  }
+
+  &::before {
+    inset: -5rem;
+    background:
+      radial-gradient(closest-side, var(--glow), transparent) 100% var(--glow-haze) / 78% 56% no-repeat,
+      radial-gradient(closest-side, var(--glow-alt), transparent) 0% var(--glow-haze) / 78% 56% no-repeat;
+    opacity: 0.24;
+  }
+
+  &::after {
+    inset: 0;
+    background:
+      radial-gradient(46% 62% at 76% var(--glow-edge), var(--glow), transparent),
+      radial-gradient(38% 56% at 36% var(--glow-edge), var(--glow-alt), transparent);
+  }
+}
+
+html:is([data-mode="dark"], :not([data-mode]):has([data-theme="night"]:not([style*="display: none"]))) {
+  color-scheme: dark;
+
+  --color-paper: #131314;
+  --color-page: #0b0b0c;
+  --color-board: #131314;
+  --color-shell: #1c1c1e;
+  --color-well: #29292c;
+  --color-rim: #ffffff;
+  --color-dot: #38383d;
+  --color-slab: #242427;
+  --color-cream: #131314;
+  --color-stone: #1c1c1e;
+  --color-mist: #242427;
+  --color-line: #2e2e32;
+  --color-line-strong: #434349;
+  --color-field: #6e6e76;
+  --color-ink: #f4f4f5;
+  --color-slate: #b4b4bb;
+  --color-faint: #a0a0a8;
+  --color-seal: #8ea8ff;
+  --color-seal-soft: #20294a;
+  --color-pay: #2d2614;
+  --color-swap: #14292d;
+  --color-earn: #2f2118;
+  --color-bridge: #142b20;
+  --color-ok: #63d69e;
+  --color-ok-soft: #152c21;
+  --color-warn: #f2bd6b;
+  --color-warn-soft: #2f2414;
+  --color-stop: #ff9384;
+  --color-stop-soft: #351c19;
+  --shadow-node: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-float: 0 24px 64px -12px rgb(0 0 0 / 0.7);
+
+  dialog {
+    border: 1px solid rgb(255 255 255 / 0.13);
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.62);
+  }
+
+  ::selection {
+    color: var(--color-paper);
+  }
+}

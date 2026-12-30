@@ -1,26 +1,260 @@
 @import "tailwindcss";
+@import "./night.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-paper: #ffffff;
+  --color-mist: #f6f7f9;
+  --color-cream: #fdfcfa;
+  --color-stone: #f4f3f1;
+  --color-coal: #171717;
+  --color-page: #f6f7f9;
+  --color-board: #eef0f4;
+  --color-shell: #fcfcfd;
+  --color-well: #f3f5f8;
+  --color-rim: #111214;
+  --color-dot: #c3c9d3;
+  --color-slab: #111214;
+  --color-line: #e4e7ec;
+  --color-line-strong: #cdd3dc;
+  --color-field: #87919f;
+  --color-ink: #111214;
+  --color-slate: #475569;
+  --color-faint: #66717f;
+  --color-seal: #2f5be8;
+  --color-seal-soft: #ebf0ff;
+  --color-seal-deep: #0e1f6e;
+  --color-pay: #fff0a3;
+  --color-swap: #c9f0f3;
+  --color-earn: #ffe0c7;
+  --color-bridge: #c6f5dc;
+  --color-ok: #17794d;
+  --color-ok-soft: #e8f5ee;
+  --color-warn: #935a00;
+  --color-warn-soft: #fdf3e1;
+  --color-stop: #bd3427;
+  --color-stop-soft: #fcecea;
+
+  --font-sans: var(--font-heros), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.15;
+
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+
+  --shadow-node: 0 1px 2px rgb(17 18 20 / 0.05);
+  --shadow-float: 0 24px 64px -16px rgb(17 18 20 / 0.22), 0 2px 6px rgb(17 18 20 / 0.06);
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument), "Times New Roman", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@utility serif-display {
+  font-family: var(--font-instrument), "Times New Roman", serif;
+  font-size: clamp(2.875rem, 5.4vw, 5rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+@utility serif-headline {
+  font-family: var(--font-instrument), "Times New Roman", serif;
+  font-size: clamp(2.5rem, 4.4vw, 4rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@utility text-headline {
+  font-size: clamp(1.75rem, 3vw, 2.625rem);
+  line-height: 1.12;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+
+@utility text-title {
+  font-size: clamp(1.375rem, 1.7vw, 1.625rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+@utility text-lead {
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+@utility page-width {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    letter-spacing: -0.012em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 400;
+  }
+
+  button:not(:disabled),
+  [role="button"],
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-seal);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-seal);
+    color: var(--color-white);
+  }
+
+  dialog::backdrop {
+    background: rgb(17 18 20 / 0.28);
+    animation: fade-in 200ms ease-out;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes hover-drift {
+  to {
+    translate: 0 -14px;
+  }
+}
+
+@keyframes focus-in {
+  from {
+    filter: blur(14px);
+    translate: 0 36px;
+  }
+}
+
+@keyframes bubble-in {
+  from {
+    scale: 0.9;
+    rotate: -5deg;
+  }
+}
+
+@keyframes city-in {
+  from {
+    opacity: 0;
+    translate: 0 9%;
+  }
+}
+
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@utility animate-drift {
+  animation: hover-drift 6s ease-in-out infinite alternate;
+}
+
+@utility animate-focus {
+  animation: focus-in 1.1s var(--ease-settle) backwards;
+}
+
+@utility animate-bubble {
+  animation: bubble-in 1.8s var(--ease-settle);
+}
+
+@utility animate-city {
+  animation: city-in 1.6s var(--ease-settle) backwards;
+}
+
+@utility animate-pane {
+  animation: pane-in 1.2s var(--ease-settle) backwards;
+}
+
+@utility animate-orbit {
+  transform-origin: center;
+  animation: orbit 160s linear infinite;
+}
+
+@utility animate-flow-dash {
+  stroke-dasharray: 5 5;
+  animation: flow-dash 1.1s linear infinite;
+}
+
+@utility animate-dialog {
+  animation: rise-in 320ms var(--ease-settle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }
