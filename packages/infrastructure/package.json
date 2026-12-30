@@ -1,0 +1,17 @@
+{
+  "name": "@hushpot/infrastructure",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@hushpot/application": "workspace:*",
+    "@hushpot/domain": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}
