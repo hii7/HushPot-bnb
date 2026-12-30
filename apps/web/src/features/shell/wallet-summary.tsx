@@ -39,7 +39,7 @@ export function WalletSummary() {
         >
           {revealed ? <EyeSlashIcon size={16} /> : <EyeIcon size={16} />}
         </button>
-        <span className="flex items-center gap-2 rounded-full bg-mist p-1 lg:pr-3">
+        <span className="flex items-center gap-2 rounded-full bg-mist p-1 max-[429px]:hidden lg:pr-3">
           <WalletAvatar address={account} size={24} />
           <span className="hidden font-mono text-xs text-slate lg:block">{shortenAddress(account)}</span>
         </span>
