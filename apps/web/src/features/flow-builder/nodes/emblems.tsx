@@ -1,8 +1,8 @@
-import { isAddress, type Address, type BridgeChain, type TokenSymbol } from "@hushpot/domain";
+import { isAddress, type Address, type TokenSymbol } from "@hushpot/domain";
 import { UserPlusIcon } from "@phosphor-icons/react/ssr";
 import clsx from "clsx";
 import { BrandLogo } from "@/shared/brand/brand-logo";
-import { AGENT_BRANDS, CHAIN_BRANDS } from "@/shared/brand/brands";
+import { AGENT_BRANDS } from "@/shared/brand/brands";
 import { TokenLogo } from "@/shared/brand/token-logo";
 import { WalletAvatar } from "@/shared/brand/wallet-avatar";
 
@@ -31,10 +31,6 @@ export function PairEmblem({ from, to, size }: { from: TokenSymbol; to: TokenSym
       </span>
     </span>
   );
-}
-
-export function ChainEmblem({ chain, size }: { chain: BridgeChain; size: number }) {
-  return <BrandLogo name={CHAIN_BRANDS[chain]} size={size} />;
 }
 
 export function AgentLogos({ size = 20, className }: { size?: number; className?: string }) {

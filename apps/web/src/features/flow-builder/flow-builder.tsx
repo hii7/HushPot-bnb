@@ -1,10 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { useBuilderStore } from "./builder-store";
-import { EarnSlotProvider } from "./earn-slot";
+import { ExtraSlotsProvider, type ExtraPanels } from "./extra-slots";
 import { STARTER_DRAFT } from "./model/examples";
 import { Inspector } from "./panels/inspector";
 import { StepTray } from "./panels/step-tray";
@@ -51,7 +51,7 @@ function useFreshStartAfterPublish() {
 
 type OpenDialog = "simulation" | "publish" | "ready" | null;
 
-export function FlowBuilder({ privateEarn }: { privateEarn: ReactNode }) {
+export function FlowBuilder({ extraPanels }: { extraPanels: ExtraPanels }) {
   const wide = useWideScreen();
   const published = useBuilderStore((state) => state.published);
   const sheetOpen = useBuilderStore((state) => state.sheet !== null || state.preview !== null);
@@ -69,7 +69,7 @@ export function FlowBuilder({ privateEarn }: { privateEarn: ReactNode }) {
   useFreshStartAfterPublish();
 
   return (
-    <EarnSlotProvider panel={privateEarn}>
+    <ExtraSlotsProvider panels={extraPanels}>
       <div data-theme="night" className="bg-board">
         <div className="bg-board min-[900px]:fixed min-[900px]:inset-x-0 min-[900px]:top-16 min-[900px]:bottom-0 min-[900px]:flex min-[900px]:flex-col">
           <div className="max-[900px]:sticky max-[900px]:top-16 max-[900px]:z-20">
@@ -97,6 +97,6 @@ export function FlowBuilder({ privateEarn }: { privateEarn: ReactNode }) {
         {dialog === "publish" && <PublishDialog publishing={publishing} onClose={close} />}
         {dialog === "ready" && published && <ReadyDialog flow={published} onClose={close} />}
       </div>
-    </EarnSlotProvider>
+    </ExtraSlotsProvider>
   );
 }

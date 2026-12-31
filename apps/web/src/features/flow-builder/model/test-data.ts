@@ -5,7 +5,7 @@ const TEST_LIMITS = [120_000_000n, 80_000_000n, 60_000_000n, 40_000_000n, 20_000
 
 function fillStep(step: Step, index: number): Step {
   const limit = step.limit > 0n ? step.limit : (TEST_LIMITS[index] ?? 0n);
-  if (step.kind !== "pay" && step.kind !== "bridge") return { ...step, limit };
+  if (step.kind !== "pay") return { ...step, limit };
   return { ...step, limit, recipient: isAddress(step.recipient) ? step.recipient : (TEST_RECIPIENTS[index] ?? step.recipient) };
 }
 

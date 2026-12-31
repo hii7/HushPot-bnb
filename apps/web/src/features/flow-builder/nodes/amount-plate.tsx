@@ -1,10 +1,9 @@
 "use client";
 
-import { STEP_TRAITS, type Step } from "@hushpot/domain";
+import type { Step } from "@hushpot/domain";
 import clsx from "clsx";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { BrandLogo } from "@/shared/brand/brand-logo";
 import { NavyBackdrop } from "@/shared/brand/navy-backdrop";
 import { TokenLogo } from "@/shared/brand/token-logo";
 import { glide } from "@/shared/motion/transitions";
@@ -24,15 +23,6 @@ function SealCover() {
     >
       <NavyBackdrop />
     </motion.span>
-  );
-}
-
-function MainnetMark() {
-  return (
-    <span className="ml-auto flex min-w-0 items-center gap-1">
-      <BrandLogo name="bnb" size={16} />
-      <span className="truncate">Mainnet</span>
-    </span>
   );
 }
 
@@ -60,7 +50,6 @@ export function AmountPlate({ step, sealed, children }: { step: Step; sealed: bo
         />
       </span>
       {children}
-      {STEP_TRAITS[step.kind].network === "BNB Chain mainnet" && !children && <MainnetMark />}
     </NodePlate>
   );
 }

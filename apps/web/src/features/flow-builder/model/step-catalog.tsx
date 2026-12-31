@@ -1,21 +1,19 @@
 import {
   isAddress,
+  isRoute,
   shortenAddress,
   STEP_TRAITS,
   TOKENS,
   type AmountRule,
-  type BridgeChain,
   type Step,
   type StepKind,
-  type StepTraits,
 } from "@hushpot/domain";
 import type { ReactNode } from "react";
-import { SelectField } from "@/shared/ui/field";
 import { BrandLogo } from "@/shared/brand/brand-logo";
 import { TokenLogo } from "@/shared/brand/token-logo";
 import { Detail } from "../fields/detail";
 import { NO_RECIPIENT, RecipientField } from "../fields/recipient-field";
-import { ChainEmblem, PairEmblem, WalletEmblem } from "../nodes/emblems";
+import { PairEmblem, WalletEmblem } from "../nodes/emblems";
 
 type StepOf<Kind extends StepKind> = Extract<Step, { kind: Kind }>;
 
@@ -27,13 +25,8 @@ type StepDefinition<Definition extends Step> = {
   target: (step: Definition) => string;
   emblem: (step: Definition, size: number) => ReactNode;
   privacy: Record<AmountRule, string> | null;
-  publicTrace: string | null;
   fields: (step: Definition, change: (step: Step) => void) => ReactNode;
 };
-
-const BRIDGE_CHAINS: readonly BridgeChain[] = ["Base", "Arbitrum", "Ethereum"];
-
-const NO_RECIPIENT_TEXT = "No recipient yet";
 
 const STEP_CATALOG: { [Kind in StepKind]: StepDefinition<StepOf<Kind>> } = {
   pay: {
@@ -41,10 +34,9 @@ const STEP_CATALOG: { [Kind in StepKind]: StepDefinition<StepOf<Kind>> } = {
     destination: "Who gets paid",
     yields: "Wallet",
     create: (id) => ({ id, kind: "pay", label: "New payment", rule: "fixed", limit: 0n, recipient: NO_RECIPIENT }),
-    target: (step) => (isAddress(step.recipient) ? shortenAddress(step.recipient) : NO_RECIPIENT_TEXT),
+    target: (step) => (isAddress(step.recipient) ? shortenAddress(step.recipient) : "No recipient yet"),
     emblem: (step, size) => <WalletEmblem address={step.recipient} name={step.label} size={size} />,
     privacy: null,
-    publicTrace: null,
     fields: (step, change) => (
       <RecipientField name={step.label} value={step.recipient} onChange={(recipient) => change({ ...step, recipient })} />
     ),
@@ -60,7 +52,6 @@ const STEP_CATALOG: { [Kind in StepKind]: StepDefinition<StepOf<Kind>> } = {
       fixed: "Your amount is encrypted. The total of each swap batch is public.",
       capped: "Only you can see the cap. Your agent sees the amount it types. The total of each swap batch is public.",
     },
-    publicTrace: "Swap and Earn batch totals",
     fields: (step) => <Detail label="You receive" value={`${TOKENS[step.receive].name} (${step.receive})`} logo={<TokenLogo token={step.receive} size={20} />} />,
   },
   yield: {
@@ -81,61 +72,21 @@ const STEP_CATALOG: { [Kind in StepKind]: StepDefinition<StepOf<Kind>> } = {
       fixed: "Your amount is encrypted. The total of each deposit batch is public.",
       capped: "Only you can see the cap. Your agent sees the amount it types. The total of each batch is public.",
     },
-    publicTrace: "Swap and Earn batch totals",
     fields: (step) => <Detail label="Vault" logo={<BrandLogo name="hushpot" size={20} />} value={step.vault} hint="A test vault. The yield is simulated." />,
-  },
-  bridge: {
-    purpose: "To another chain",
-    destination: "Where it goes",
-    yields: "Chain",
-    create: (id) => ({
-      id,
-      kind: "bridge",
-      label: "Bridge out",
-      rule: "fixed",
-      limit: 0n,
-      chain: "Base",
-      recipient: NO_RECIPIENT,
-    }),
-    target: (step) => (isAddress(step.recipient) ? `${shortenAddress(step.recipient)} on ${step.chain}` : NO_RECIPIENT_TEXT),
-    emblem: (step, size) => <ChainEmblem chain={step.chain} size={size} />,
-    privacy: {
-      fixed: "Anyone can see this amount when it crosses chains.",
-      capped: "Only you can see the cap. Anyone can see the amount when it crosses chains.",
-    },
-    publicTrace: "Bridge deposits and payouts",
-    fields: (step, change) => (
-      <>
-        <SelectField
-          label="Destination chain"
-          value={step.chain}
-          leading={<ChainEmblem chain={step.chain} size={22} />}
-          onChange={(event) => {
-            const chain = BRIDGE_CHAINS.find((option) => option === event.target.value);
-            if (chain) change({ ...step, chain });
-          }}
-        >
-          {BRIDGE_CHAINS.map((chain) => (
-            <option key={chain}>{chain}</option>
-          ))}
-        </SelectField>
-        <RecipientField name={step.label} value={step.recipient} onChange={(recipient) => change({ ...step, recipient })} />
-      </>
-    ),
   },
 };
 
 type SettlementCopy = { badge: string; note: string; explain: string };
 
-const SETTLEMENT_COPY: Record<StepTraits["settlement"], SettlementCopy | null> = {
-  instant: null,
-  batched: { badge: "Batched", note: "Settles in a batch", explain: "Settles in a batch, so it finishes some time after the run." },
-  external: { badge: "You sign", note: "You sign this one", explain: "You sign this step yourself. Your agent cannot do it for you." },
+const BATCHED: SettlementCopy = {
+  badge: "Batched",
+  note: "Settles in a batch",
+  explain: "Settles in a batch, so it finishes some time after the run.",
 };
 
-const TESTNET_KINDS: readonly StepKind[] = ["pay", "swap", "yield"];
+const STEP_KINDS: readonly StepKind[] = ["pay", "swap", "yield"];
 
-export const PALETTE = TESTNET_KINDS.map((kind) => ({
+export const PALETTE = STEP_KINDS.map((kind) => ({
   kind,
   title: STEP_TRAITS[kind].title,
   purpose: STEP_CATALOG[kind].purpose,
@@ -159,7 +110,7 @@ export function destinationTitle(step: Step): string {
 }
 
 export function settlementCopy(step: Step): SettlementCopy | null {
-  return SETTLEMENT_COPY[STEP_TRAITS[step.kind].settlement];
+  return isRoute(step) ? BATCHED : null;
 }
 
 export function privacyOverride(step: Step): string | null {
@@ -167,8 +118,7 @@ export function privacyOverride(step: Step): string | null {
 }
 
 export function publicTraces(steps: readonly Step[]): string[] {
-  const traces = steps.map((step) => STEP_CATALOG[step.kind].publicTrace).filter((trace) => trace !== null);
-  return [...new Set(traces)];
+  return steps.some(isRoute) ? ["Swap and Earn batch totals"] : [];
 }
 
 function targetFor<Kind extends StepKind>(kind: Kind, step: StepOf<Kind>): string {

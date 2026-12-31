@@ -3,16 +3,16 @@
 import { MAX_STEPS } from "@hushpot/domain";
 import { CaretRightIcon, PlusIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
-import { useEffect, type ReactNode } from "react";
+import { Fragment, useEffect, type ReactNode } from "react";
 import { STEP_BRANDS } from "@/shared/brand/brands";
 import { TokenLogo } from "@/shared/brand/token-logo";
 import { Button } from "@/shared/ui/button";
 import { useBuilderStore } from "./builder-store";
-import { EARN_ID } from "./model/chain";
-import { EarnCard } from "./nodes/earn-card";
 import { WalletEmblem } from "./nodes/emblems";
 import { EmptySlot } from "./nodes/empty-slot";
 import { OutputCard, TriggerCard } from "./nodes/end-cards";
+import { ExtraCard } from "./nodes/extra-card";
+import { EXTRAS, type ExtraId } from "./nodes/extras";
 import { StepCard } from "./nodes/step-card";
 import { DraftSwitch } from "./panels/draft-switch";
 
@@ -28,7 +28,13 @@ function CardButton({ action, onClick, disabled, children }: { action: string; o
   );
 }
 
-function Connector({ accent }: { accent: string }) {
+function Connector({ accent, label }: { accent: string; label?: string }) {
+  if (label)
+    return (
+      <div className="grid h-14 place-items-center bg-[linear-gradient(currentColor_55%,transparent_0)] bg-size-[1px_8px] bg-center bg-repeat-y" style={{ color: accent }}>
+        <span className="rounded-full bg-board px-2.5 py-0.5 text-xs text-slate">{label}</span>
+      </div>
+    );
   return (
     <span aria-hidden="true" className="mx-auto block h-6.5 w-px" style={{ backgroundColor: accent }} />
   );
@@ -38,8 +44,15 @@ export function StepList() {
   const steps = useBuilderStore((state) => state.draft.steps);
   const agent = useBuilderStore((state) => state.draft.agent);
   const published = useBuilderStore((state) => state.published !== null);
-  const earnPlaced = useBuilderStore((state) => state.earnPlaced);
+  const extras = useBuilderStore((state) => state.extras);
   const inspect = useBuilderStore((state) => state.inspect);
+  const feeders = extras.filter((id) => EXTRAS[id].feeds);
+  const others = extras.filter((id) => !EXTRAS[id].feeds);
+  const extraButton = (id: ExtraId) => (
+    <CardButton action={`Open ${EXTRAS[id].title}`} disabled={published} onClick={() => inspect(id)}>
+      <ExtraCard id={id} selected={false} />
+    </CardButton>
+  );
   const openPalette = () => inspect(null, "palette");
 
   useEffect(() => {
@@ -61,6 +74,12 @@ export function StepList() {
         <CaretRightIcon size={14} />
       </Button>
       <ol>
+        {feeders.map((id) => (
+          <li key={id}>
+            {extraButton(id)}
+            <Connector accent={EXTRAS[id].accent} label={EXTRAS[id].feeds} />
+          </li>
+        ))}
         <li>
           <CardButton action="Edit agent wallet" disabled={published} onClick={() => inspect(null)}>
             <TriggerCard selected={false} />
@@ -99,11 +118,9 @@ export function StepList() {
           </div>
         </li>
       </ol>
-      {earnPlaced && (
-        <CardButton action="Open Private Earn" disabled={published} onClick={() => inspect(EARN_ID)}>
-          <EarnCard selected={false} />
-        </CardButton>
-      )}
+      {others.map((id) => (
+        <Fragment key={id}>{extraButton(id)}</Fragment>
+      ))}
       <DraftSwitch />
     </div>
   );

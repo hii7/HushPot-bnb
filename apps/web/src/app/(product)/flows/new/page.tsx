@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { FlowBuilder } from "@/features/flow-builder/flow-builder";
+import { FillPot } from "@/features/flow-builder/panels/fill-pot";
+import { BridgePanel } from "@/features/private-bridge/bridge-panel";
 import { EarnPanel } from "@/features/private-earn/earn-panel";
 
 export const metadata: Metadata = {
@@ -8,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function NewFlowPage() {
-  return <FlowBuilder privateEarn={<EarnPanel />} />;
+  return <FlowBuilder extraPanels={{ "private-earn": <EarnPanel />, "private-bridge": <BridgePanel onward={<FillPot />} /> }} />;
 }

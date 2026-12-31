@@ -24,7 +24,7 @@ export function TileFace({ logo, title, takes, yields, privacy, accent }: TileFa
       selected={false}
       progress="idle"
     >
-      <span className="flex h-8 items-center justify-between px-0.5">
+      <span className="flex h-8 items-center justify-between px-0.5 min-[900px]:[@media(max-height:959px)]:h-5 min-[900px]:[@media(max-height:899px)]:hidden">
         <span className="max-[1180px]:min-[900px]:hidden">
           <Port color={accent} label={takes} />
         </span>

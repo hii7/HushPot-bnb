@@ -1,9 +1,11 @@
 import type { Step } from "@hushpot/domain";
 import { STEP_BRANDS } from "@/shared/brand/brands";
-import { chainIds, EARN_ID, facingSides, OUTPUT_ID, sizeOf, SLOT_ID, TRIGGER_ID, type Point } from "../model/chain";
+import { chainIds, facingSides, OUTPUT_ID, sizeOf, SLOT_ID, TRIGGER_ID, type Point } from "../model/chain";
 import { stepTitle } from "../model/step-catalog";
+import { EXTRAS, isExtraId, type ExtraId } from "../nodes/extras";
 import type { ChainNode } from "./canvas-nodes";
 import type { ChainEdge } from "./chain-edge";
+import type { FeedEdge } from "./feed-edge";
 
 type GraphInput = {
   steps: readonly Step[];
@@ -11,14 +13,14 @@ type GraphInput = {
   selection: string | null;
   heldId: string | null;
   locked: boolean;
-  earnPlaced: boolean;
+  extras: readonly ExtraId[];
 };
 
 type Placement = { chainIndex: number };
 
 function contentFor(id: string, placement: Placement, steps: readonly Step[]) {
   if (id === TRIGGER_ID) return { type: "trigger", data: placement, ariaLabel: "Agent trigger" } as const;
-  if (id === EARN_ID) return { type: "earn", data: placement, ariaLabel: "Private Earn" } as const;
+  if (isExtraId(id)) return { type: "extra", data: { ...placement, extra: id }, ariaLabel: EXTRAS[id].title } as const;
   if (id === OUTPUT_ID) return { type: "server", data: placement, ariaLabel: "MCP server" } as const;
   const step = steps[placement.chainIndex - 1];
   if (!step) return { type: "slot", data: placement, ariaLabel: "Empty step" } as const;
@@ -31,14 +33,34 @@ function accentFor(step: Step | undefined, id: string): string {
   return step ? STEP_BRANDS[step.kind].accent : "var(--color-field)";
 }
 
-export function toGraph({ steps, points, selection, heldId, locked, earnPlaced }: GraphInput) {
+const FIXED = { selectable: false, focusable: false, deletable: false } as const;
+
+function feedEdge(id: ExtraId, points: Record<string, Point>): FeedEdge[] {
+  const { feeds, accent } = EXTRAS[id];
+  if (!feeds) return [];
+  const sides = facingSides(id, TRIGGER_ID, points);
+  return [
+    {
+      id: `${id}-${TRIGGER_ID}`,
+      type: "feed",
+      source: id,
+      target: TRIGGER_ID,
+      sourceHandle: sides.source,
+      targetHandle: sides.target,
+      data: { label: feeds, accent },
+      ...FIXED,
+    },
+  ];
+}
+
+export function toGraph({ steps, points, selection, heldId, locked, extras }: GraphInput) {
   const ids = chainIds(steps);
   const links = ids.slice(1).map((target, index) => {
     const source = ids[index] ?? TRIGGER_ID;
     return { source, target, sides: facingSides(source, target, points) };
   });
 
-  const edges = links.map(({ source, target, sides }, index): ChainEdge => ({
+  const chainEdges = links.map(({ source, target, sides }, index): ChainEdge => ({
     id: `${source}-${target}`,
     type: "chain",
     source,
@@ -46,12 +68,10 @@ export function toGraph({ steps, points, selection, heldId, locked, earnPlaced }
     sourceHandle: sides.source,
     targetHandle: sides.target,
     data: { targetIndex: index + 1, accent: accentFor(steps[index], target) },
-    selectable: false,
-    focusable: false,
-    deletable: false,
+    ...FIXED,
   }));
 
-  const nodes = [...ids, ...(earnPlaced ? [EARN_ID] : [])].map((id, chainIndex): ChainNode => {
+  const nodes = [...ids, ...extras].map((id, chainIndex): ChainNode => {
     const size = sizeOf(id);
     const interactive = !locked && id !== SLOT_ID;
     return {
@@ -69,5 +89,5 @@ export function toGraph({ steps, points, selection, heldId, locked, earnPlaced }
     };
   });
 
-  return { nodes, edges };
+  return { nodes, edges: [...extras.flatMap((id) => feedEdge(id, points)), ...chainEdges] };
 }

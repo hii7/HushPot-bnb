@@ -8,7 +8,6 @@ export type Side = "top" | "right" | "bottom" | "left";
 export const TRIGGER_ID = "trigger";
 export const OUTPUT_ID = "output";
 export const SLOT_ID = "slot";
-export const EARN_ID = "private-earn";
 
 export const STEP_SIZE: Size = { width: 272, height: 136 };
 export const END_SIZE: Size = { width: 216, height: 136 };
@@ -62,11 +61,31 @@ export function arrangeChain(ids: readonly string[], arrangement: Arrangement): 
   };
 }
 
-export function earnPoint(stepCount: number, arrangement: Arrangement): Point {
+export function feederPoint(trigger: Point, arrangement: Arrangement): Point {
+  const distance = END_SIZE.height + LANE_GAP;
+  return { x: trigger.x - centredEnd, y: trigger.y + (arrangement === "lanes" ? distance : -distance) };
+}
+
+function overlaps(a: Point, b: Point): boolean {
+  return Math.abs(a.x - b.x) < STEP_SIZE.width && Math.abs(a.y - b.y) < STEP_SIZE.height;
+}
+
+export function arrangeExtras(
+  ids: readonly string[],
+  stepCount: number,
+  arrangement: Arrangement,
+  moved: Record<string, Point>,
+): Record<string, Point> {
   const { stepLane, output } = FRAMES[arrangement];
-  const rows = Math.max(1, stepCount);
-  const below = arrangement === "lanes" ? stepLane.y + rows * ROW_PITCH : output(stepCount).y + ROW_PITCH;
-  return { x: stepLane.x, y: below + ROW_GAP };
+  const inLanes = arrangement === "lanes";
+  const below = inLanes ? stepLane.y + Math.max(1, stepCount) * ROW_PITCH : output(stepCount).y + ROW_PITCH;
+  const taken = ids.flatMap((id) => moved[id] ?? []);
+  const free = Array.from({ length: ids.length + taken.length * 2 }, (_, spot) => ({
+    x: stepLane.x + (inLanes ? spot * (STEP_SIZE.width + ROW_GAP) : 0),
+    y: below + ROW_GAP + (inLanes ? 0 : spot * ROW_PITCH),
+  })).filter((spot) => !taken.some((point) => overlaps(point, spot)));
+  const waiting = ids.filter((id) => !moved[id]);
+  return Object.fromEntries(waiting.flatMap((id, index) => (free[index] ? [[id, free[index]]] : [])));
 }
 
 export function slotAt(topLeft: Point, arrangement: Arrangement, lastSlot: number): number | null {

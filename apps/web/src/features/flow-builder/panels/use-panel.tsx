@@ -6,8 +6,8 @@ import type { ReactNode } from "react";
 import { BrandLogo, StepLogo } from "@/shared/brand/brand-logo";
 import { STEP_BRANDS } from "@/shared/brand/brands";
 import { useBuilderStore } from "../builder-store";
-import { EARN_ID } from "../model/chain";
-import { EarnEditor } from "./earn-editor";
+import { EXTRAS, isExtraId } from "../nodes/extras";
+import { ExtraEditor } from "./extra-editor";
 import { FlowSettings } from "./flow-settings";
 import { PreviewPanel } from "./preview-panel";
 import { PublishedPanel } from "./published-panel";
@@ -64,15 +64,17 @@ export function usePanel(): PanelContent {
       ),
       body: <PreviewPanel preview={preview} />,
     };
-  if (selection === EARN_ID)
+  if (isExtraId(selection)) {
+    const { title, detail, surface, partner } = EXTRAS[selection];
     return {
-      key: EARN_ID,
-      title: "Private Earn",
-      detail: "Privacy Pools and Aave",
-      surface: "bg-ok-soft",
-      emblem: <BrandLogo name="privacy-pools" size={36} />,
-      body: <EarnEditor />,
+      key: selection,
+      title,
+      detail,
+      surface,
+      emblem: <BrandLogo name={partner} size={36} />,
+      body: <ExtraEditor id={selection} />,
     };
+  }
   if (step) {
     const { surface, label } = STEP_BRANDS[step.kind];
     return {

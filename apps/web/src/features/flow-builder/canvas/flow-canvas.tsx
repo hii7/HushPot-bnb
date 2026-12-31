@@ -14,30 +14,33 @@ import { useEffect, useEffectEvent, useState, type DragEvent, type KeyboardEvent
 import { useBuilderStore } from "../builder-store";
 import {
   arrangeChain,
+  arrangeExtras,
   boundsOf,
   chainIds,
   chooseArrangement,
-  EARN_ID,
-  earnPoint,
+  feederPoint,
   frameBounds,
   slotAt,
   STEP_SIZE,
+  TRIGGER_ID,
   type Point,
   type Size,
 } from "../model/chain";
 import { isStepKind } from "../model/step-catalog";
-import { EARN_DRAG_TYPE } from "../panels/earn-tile";
+import { EXTRAS, isExtraId } from "../nodes/extras";
+import { EXTRA_DRAG_TYPE } from "../panels/extra-tile";
 import { STEP_DRAG_TYPE } from "../panels/step-tile";
 import { CanvasControls } from "./canvas-controls";
 import { nodeTypes, type ChainNode } from "./canvas-nodes";
 import "./canvas.css";
 import { ChainEdgeLine } from "./chain-edge";
+import { FeedEdgeLine } from "./feed-edge";
 import { LandingMark } from "./landing-mark";
 import { toGraph } from "./to-graph";
 import { useElementSize } from "./use-element-size";
 import { useGlide } from "./use-glide";
 
-const edgeTypes = { chain: ChainEdgeLine };
+const edgeTypes = { chain: ChainEdgeLine, feed: FeedEdgeLine };
 const MINIMUM_ZOOM = 0.4;
 const READABLE_ZOOM = 0.8;
 const FIT_PADDING = 20;
@@ -49,20 +52,22 @@ function ChainCanvas({ size }: { size: Size }) {
   const { steps } = useBuilderStore((state) => state.draft);
   const selection = useBuilderStore((state) => state.selection);
   const moved = useBuilderStore((state) => state.moved);
-  const earnPlaced = useBuilderStore((state) => state.earnPlaced);
+  const extras = useBuilderStore((state) => state.extras);
   const locked = useBuilderStore((state) => state.published !== null);
   const showsWholeFlow = useBuilderStore((state) => state.published !== null || state.preview !== null);
-  const { addStep, alignNode, placeEarn, placeNode, removeEarn, removeStep, reorderStep, select } = useBuilderStore.getState();
+  const { addStep, alignNode, placeExtra, placeNode, removeExtra, removeStep, reorderStep, select } = useBuilderStore.getState();
   const { screenToFlowPosition, setViewport } = useReactFlow();
   const reduced = useReducedMotion();
   const [heldId, setHeldId] = useState<string | null>(null);
   const [landing, setLanding] = useState<number | null>(null);
 
   const arrangement = chooseArrangement(size.width);
+  const chain = { ...arrangeChain(chainIds(steps), arrangement), ...moved };
+  const [feeders, others] = [extras.filter((id) => EXTRAS[id].feeds), extras.filter((id) => !EXTRAS[id].feeds)];
   const targets = {
-    ...arrangeChain(chainIds(steps), arrangement),
-    ...(earnPlaced && { [EARN_ID]: earnPoint(steps.length, arrangement) }),
-    ...moved,
+    ...arrangeExtras(others, steps.length, arrangement, moved),
+    ...Object.fromEntries(feeders.map((id) => [id, feederPoint(chain[TRIGGER_ID] ?? { x: 0, y: 0 }, arrangement)])),
+    ...chain,
   };
   const openView = { ...size, height: size.height - CONTROLS_HEIGHT };
   const { points, place } = useGlide(targets, heldId);
@@ -73,7 +78,7 @@ function ChainCanvas({ size }: { size: Size }) {
   }
 
   const refit = useEffectEvent(fit);
-  useEffect(() => refit(FIT_MS, showsWholeFlow ? MINIMUM_ZOOM : READABLE_ZOOM), [steps.length, earnPlaced, size, showsWholeFlow]);
+  useEffect(() => refit(FIT_MS, showsWholeFlow ? MINIMUM_ZOOM : READABLE_ZOOM), [steps.length, extras.length, size, showsWholeFlow]);
 
   function dropNode(id: string, position: { x: number; y: number }) {
     const isStep = steps.some((step) => step.id === id);
@@ -109,9 +114,9 @@ function ChainCanvas({ size }: { size: Size }) {
   function removeWithKeyboard(event: KeyboardEvent) {
     if (locked || !REMOVAL_KEYS.has(event.key) || !(event.target instanceof HTMLElement)) return;
     const id = event.target.classList.contains("react-flow__node") ? event.target.dataset.id : undefined;
-    if (!id || (id !== EARN_ID && !steps.some((step) => step.id === id))) return;
+    if (!id || (!isExtraId(id) && !steps.some((step) => step.id === id))) return;
     event.preventDefault();
-    if (id === EARN_ID) removeEarn();
+    if (isExtraId(id)) removeExtra(id);
     else removeStep(id);
   }
 
@@ -127,7 +132,7 @@ function ChainCanvas({ size }: { size: Size }) {
   function carryOver(event: DragEvent) {
     const { types } = event.dataTransfer;
     const isStep = types.includes(STEP_DRAG_TYPE);
-    if (!isStep && !types.includes(EARN_DRAG_TYPE)) return;
+    if (!isStep && !types.includes(EXTRA_DRAG_TYPE)) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
     if (isStep) setLanding(slotUnder(event));
@@ -139,10 +144,11 @@ function ChainCanvas({ size }: { size: Size }) {
 
   function dropFromTray(event: DragEvent) {
     setLanding(null);
-    if (event.dataTransfer.types.includes(EARN_DRAG_TYPE)) {
+    const extra = event.dataTransfer.getData(EXTRA_DRAG_TYPE);
+    if (isExtraId(extra)) {
       event.preventDefault();
       const corner = cornerUnder(event);
-      return placeEarn(slotAt(corner, arrangement, steps.length) === null ? corner : undefined);
+      return placeExtra(extra, slotAt(corner, arrangement, steps.length) === null ? corner : undefined);
     }
     const kind = event.dataTransfer.getData(STEP_DRAG_TYPE);
     if (!isStepKind(kind)) return;
@@ -152,7 +158,7 @@ function ChainCanvas({ size }: { size: Size }) {
 
   return (
     <ReactFlow
-      {...toGraph({ steps, points, selection, heldId, locked, earnPlaced })}
+      {...toGraph({ steps, points, selection, heldId, locked, extras })}
       nodeTypes={nodeTypes}
       edgeTypes={edgeTypes}
       onNodesChange={applyChanges}
