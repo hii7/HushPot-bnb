@@ -2,7 +2,7 @@
 
 | Contract | Job |
 |---|---|
-| `HushPot` | Holds every flow, its encrypted limits and its encrypted pot. Runs a flow after the owner approves it. |
+| `HushPot` | Holds every flow: its sealed strategy, encrypted limits and encrypted pot. Runs a flow after the owner approves it. |
 | `SwapBatcher`, `EarnBatcher` | Pool private USDC from several runs, then swap it or deposit it. Results go to the flow owner. |
 | `ConfidentialWrapper` | Private version of an ordinary token, used for test BNB and vault shares. |
 | `SimulatedYieldVault` | Test vault. Its yield is simulated by minting test USDC. |
@@ -38,7 +38,7 @@ Dry run, sends nothing:
 pnpm --filter @hushpot/contracts testnet:check
 ```
 
-Deploy. This prints a local page. Open it in the browser that has your wallet, connect, and confirm six transactions. If you stop halfway, run it again and it continues. Never put a private key in a command or a file.
+Deploy. This prints a local page. Open it in the browser that has your wallet, connect, and confirm up to six transactions. If you stop halfway, run it again and it continues. Never put a private key in a command or a file.
 
 ```bash
 pnpm --filter @hushpot/infrastructure testnet:deploy
@@ -58,6 +58,7 @@ forge verify-contract <hushPot address> src/HushPot.sol:HushPot --chain 97 --wat
 
 ## Limits
 
+- A strategy is stored encrypted, so the contract checks its steps when it runs, not when it is published. A strategy it refuses never runs, and the owner can withdraw the pot.
 - A flow has 1 to 5 steps, and at most 2 of them can be Swap or Earn. Steps plus Swap and Earn steps cannot exceed 6. Heavier flows would pass Zama's limit for one transaction.
 - A batch with one person in it reveals that person's amount, because the batch total is public.
 - After a change to a contract, run `forge build` and then `pnpm --filter @hushpot/infrastructure abi`.

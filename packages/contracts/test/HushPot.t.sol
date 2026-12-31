@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
-import {euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
+import {euint256, euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
 import {FhevmHCUMeter} from "@fhevm/forge/IFhevm.sol";
 import {HushPot} from "../src/HushPot.sol";
 import {HushPotFixture} from "./HushPotFixture.sol";
@@ -49,15 +49,60 @@ contract HushPotTest is HushPotFixture {
         assertEq(_potOf(flowId), 0);
     }
 
-    function test_wrongRecipientCancelsTheRun() public {
+    function test_anyChangeToTheStrategyCancelsTheRun() public {
         uint256 flowId = _payroll(5_000 * USDC);
         _approve(flowId);
-        address[] memory targets = _targets(flowId);
-        targets[3] = stranger;
-        (externalEuint64[] memory amounts, bytes memory proof) = _seal(_bill(100 * USDC), agent);
-        vm.expectRevert(abi.encodeWithSelector(HushPot.WrongRecipient.selector, 3));
-        vm.prank(agent);
-        pot.run(flowId, targets, amounts, proof);
+        HushPot.Strategy memory strategy = _strategy(flowId);
+        strategy.steps[3].target = stranger;
+        _expectWrongStrategy(flowId, strategy);
+
+        strategy = _strategy(flowId);
+        strategy.steps[0].rule = HushPot.Rule.Capped;
+        _expectWrongStrategy(flowId, strategy);
+
+        strategy = _strategy(flowId);
+        strategy.agent = stranger;
+        _expectWrongStrategy(flowId, strategy);
+
+        strategy = _strategy(flowId);
+        strategy.expiresAt += 1;
+        _expectWrongStrategy(flowId, strategy);
+
+        strategy = _strategy(flowId);
+        strategy.interval = 0;
+        _expectWrongStrategy(flowId, strategy);
+    }
+
+    function test_strategyStaysSealedUntilARun() public {
+        vm.recordLogs();
+        uint256 flowId = _payroll(5_000 * USDC);
+        _approve(flowId);
+        bytes memory visible = abi.encode(pot.getFlow(flowId), vm.getRecordedLogs());
+        address[6] memory hidden = [agent, accountant, budi, sari, joko, store];
+        for (uint256 i = 0; i < hidden.length; ++i) assertFalse(_mentions(visible, hidden[i]));
+        assertTrue(_mentions(visible, owner));
+
+        euint256 key = pot.getFlow(flowId).strategyKey;
+        assertEq(pot.getFlow(flowId).sealedStrategy, SEALED_STRATEGY);
+        assertEq(decrypt(key, address(pot), ownerKey), STRATEGY_KEY);
+        assertTrue(pot.canOpenStrategy(flowId, owner));
+        assertFalse(pot.canOpenStrategy(flowId, accountant));
+        assertFalse(pot.canOpenStrategy(flowId, agent));
+
+        _run(agent, flowId, _bill(1));
+        assertTrue(pot.canOpenStrategy(flowId, accountant));
+        assertEq(decrypt(key, address(pot), accountantKey), STRATEGY_KEY);
+        assertFalse(pot.canOpenStrategy(flowId, agent));
+        assertFalse(pot.canOpenStrategy(flowId, budi));
+        assertFalse(pot.canOpenStrategy(flowId, stranger));
+        assertFalse(pot.canOpenStrategy(flowId + 1, owner));
+    }
+
+    function test_unusedStepsLookLikeUsedOnes() public {
+        uint256 flowId = _payroll(0);
+        euint64[5] memory limits = pot.getFlow(flowId).limits;
+        for (uint256 i = 0; i < 5; ++i) assertTrue(euint64.unwrap(limits[i]) != 0);
+        assertEq(plaintextOf(limits[4]), 0);
     }
 
     function test_strangerCannotRun() public {
@@ -86,11 +131,11 @@ contract HushPotTest is HushPotFixture {
         _approve(flowId);
         uint256 availableAt = block.timestamp + INTERVAL;
         vm.warp(availableAt - 1);
-        address[] memory targets = _targets(flowId);
+        HushPot.Strategy memory strategy = _strategy(flowId);
         (externalEuint64[] memory amounts, bytes memory proof) = _seal(_bill(1), agent);
         vm.expectRevert(abi.encodeWithSelector(HushPot.TooEarly.selector, availableAt));
         vm.prank(agent);
-        pot.run(flowId, targets, amounts, proof);
+        pot.run(flowId, strategy, amounts, proof);
     }
 
     function test_expired() public {
@@ -158,16 +203,16 @@ contract HushPotTest is HushPotFixture {
     function test_wrongNumberOfAmounts() public {
         uint256 flowId = _payroll(5_000 * USDC);
         _approve(flowId);
-        address[] memory targets = _targets(flowId);
+        HushPot.Strategy memory strategy = _strategy(flowId);
         vm.expectRevert(HushPot.WrongAmountCount.selector);
         vm.prank(agent);
-        pot.run(flowId, targets, new externalEuint64[](0), "");
+        pot.run(flowId, strategy, new externalEuint64[](0), "");
 
         uint64[] memory bills = new uint64[](2);
         (externalEuint64[] memory amounts, bytes memory proof) = _seal(bills, agent);
         vm.expectRevert(HushPot.WrongAmountCount.selector);
         vm.prank(agent);
-        pot.run(flowId, targets, amounts, proof);
+        pot.run(flowId, strategy, amounts, proof);
     }
 
     function test_ownerReadsEverythingAccountantReadsPaymentsAgentReadsNothing() public {
@@ -175,18 +220,18 @@ contract HushPotTest is HushPotFixture {
         _approve(flowId);
         uint256 runId = _run(agent, flowId, _bill(420 * USDC));
         HushPot.Run memory record = pot.getRun(flowId, runId);
-        HushPot.Step[] memory steps = pot.getSteps(flowId);
+        euint64[5] memory limits = pot.getFlow(flowId).limits;
         euint64 remaining = pot.getFlow(flowId).pot;
 
         assertEq(decrypt(remaining, address(pot), ownerKey), 950 * USDC);
-        assertEq(decrypt(steps[3].limit, address(pot), ownerKey), 500 * USDC);
+        assertEq(decrypt(limits[3], address(pot), ownerKey), 500 * USDC);
         assertEq(decrypt(record.paid[0], address(pot), accountantKey), 1_200 * USDC);
         assertEq(decrypt(record.requested[3], address(pot), accountantKey), 420 * USDC);
 
         assertFalse(_canRead(remaining, accountant));
-        assertFalse(_canRead(steps[3].limit, accountant));
+        assertFalse(_canRead(limits[3], accountant));
         for (uint256 i = 0; i < 4; ++i) {
-            assertFalse(_canRead(steps[i].limit, agent));
+            assertFalse(_canRead(limits[i], agent));
             assertFalse(_canRead(record.paid[i], agent));
             assertFalse(_canRead(record.paid[i], stranger));
         }
@@ -195,19 +240,21 @@ contract HushPotTest is HushPotFixture {
         assertFalse(_canRead(record.paid[1], budi));
     }
 
-    function test_rejectsBadFlows() public {
-        HushPot.StepInput[] memory none = new HushPot.StepInput[](0);
-        vm.expectRevert(HushPot.InvalidFlow.selector);
-        pot.createFlow(agent, accountant, uint48(block.timestamp + 1), 0, none, "");
-        HushPot.StepInput[] memory six = new HushPot.StepInput[](6);
-        vm.expectRevert(HushPot.InvalidFlow.selector);
-        pot.createFlow(agent, accountant, uint48(block.timestamp + 1), 0, six, "");
-        vm.expectRevert(HushPot.InvalidFlow.selector);
-        pot.createFlow(address(0), accountant, uint48(block.timestamp + 1), 0, six, "");
+    function test_unsafeStrategiesNeverRunAndTheMoneyComesBack() public {
+        _expectUnsafe(new HushPot.Step[](0));
+        HushPot.Step[] memory six = new HushPot.Step[](6);
+        for (uint256 i = 0; i < 6; ++i) six[i] = _step(HushPot.Rule.Fixed, budi);
+        _expectUnsafe(six);
+        address[3] memory targets = [address(0), address(pot), address(token)];
+        for (uint256 i = 0; i < 3; ++i) {
+            HushPot.Step[] memory one = new HushPot.Step[](1);
+            one[0] = _step(HushPot.Rule.Fixed, targets[i]);
+            _expectUnsafe(one);
+        }
     }
 
     function test_fiveCappedStepsStayUnderTheNetworkLimits() public {
-        HushPot.StepInput[] memory steps = new HushPot.StepInput[](5);
+        HushPot.Step[] memory steps = new HushPot.Step[](5);
         uint64[] memory limits = new uint64[](5);
         uint64[] memory bills = new uint64[](5);
         for (uint160 i = 0; i < 5; ++i) {
@@ -217,11 +264,11 @@ contract HushPotTest is HushPotFixture {
         uint256 flowId = _create(owner, steps, limits);
         _fund(owner, flowId, 500 * USDC);
         _approve(flowId);
-        address[] memory targets = _targets(flowId);
+        HushPot.Strategy memory strategy = _strategy(flowId);
         (externalEuint64[] memory amounts, bytes memory proof) = _seal(bills, agent);
         resetHCU();
         vm.prank(agent);
-        pot.run(flowId, targets, amounts, proof);
+        pot.run(flowId, strategy, amounts, proof);
         FhevmHCUMeter memory meter = lastHCU();
         emit log_named_uint("HCU per transaction", meter.transaction);
         emit log_named_uint("HCU depth", meter.maxHandle);
@@ -229,12 +276,44 @@ contract HushPotTest is HushPotFixture {
         assertLt(meter.maxHandle, 5_000_000);
     }
 
+    function _expectWrongStrategy(uint256 flowId, HushPot.Strategy memory strategy) private {
+        (externalEuint64[] memory amounts, bytes memory proof) = _seal(_bill(100 * USDC), agent);
+        vm.expectRevert(HushPot.WrongStrategy.selector);
+        vm.prank(agent);
+        pot.run(flowId, strategy, amounts, proof);
+    }
+
+    function _expectUnsafe(HushPot.Step[] memory steps) private {
+        uint256 flowId = _create(owner, steps, new uint64[](0));
+        _fund(owner, flowId, 10 * USDC);
+        _approve(flowId);
+        HushPot.Strategy memory strategy = _strategy(flowId);
+        vm.expectRevert(HushPot.InvalidFlow.selector);
+        vm.prank(agent);
+        pot.run(flowId, strategy, new externalEuint64[](0), "");
+        vm.prank(owner);
+        pot.withdraw(flowId);
+        assertEq(_balance(owner), 20_000 * USDC);
+    }
+
+    function _mentions(bytes memory data, address account) private pure returns (bool) {
+        bytes20 wanted = bytes20(account);
+        for (uint256 i = 0; i + 20 <= data.length; ++i) {
+            bytes20 found;
+            assembly {
+                found := mload(add(add(data, 32), i))
+            }
+            if (found == wanted) return true;
+        }
+        return false;
+    }
+
     function _expectRunFails(address runner, uint256 flowId, bytes4 reason) private {
-        address[] memory targets = _targets(flowId);
+        HushPot.Strategy memory strategy = _strategy(flowId);
         (externalEuint64[] memory amounts, bytes memory proof) = _seal(_bill(1), runner);
         vm.expectRevert(reason);
         vm.prank(runner);
-        pot.run(flowId, targets, amounts, proof);
+        pot.run(flowId, strategy, amounts, proof);
     }
 
     function _canRead(euint64 handle, address reader) private view returns (bool) {

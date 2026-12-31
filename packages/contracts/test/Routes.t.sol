@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
-import {FHE, euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
+import {FHE, euint64, externalEuint256, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
 import {BatcherConfidential} from "@openzeppelin/confidential-contracts/finance/BatcherConfidential.sol";
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
@@ -120,16 +120,16 @@ contract RoutesTest is HushPotFixture {
         PotThief thief = new PotThief(pot);
         _shield(address(thief), 100 * USDC);
 
-        HushPot.StepInput[] memory steps = new HushPot.StepInput[](1);
-        steps[0] = HushPot.StepInput(HushPot.Action.Route, HushPot.Rule.Capped, address(thief), externalEuint64.wrap(0));
-        (externalEuint64[] memory limits, bytes memory proof) = _seal(_bill(100 * USDC), address(thief));
-        steps[0].limit = limits[0];
-        uint256 flowId = thief.create(agent, steps, proof);
+        HushPot.Step[] memory steps = new HushPot.Step[](1);
+        steps[0] = HushPot.Step(HushPot.Action.Route, HushPot.Rule.Capped, address(thief));
+        HushPot.Strategy memory strategy = _plan(steps);
+        (externalEuint256 key, externalEuint64[5] memory limits, bytes memory proof) = _sealFlow(_bill(100 * USDC), address(thief));
+        uint256 flowId = thief.create(keccak256(abi.encode(strategy)), key, limits, proof);
         _fund(address(thief), flowId, 100 * USDC);
 
         (externalEuint64[] memory amounts, bytes memory amountProof) = _seal(_bill(100 * USDC), address(thief));
         resetHCU();
-        thief.run(amounts, amountProof);
+        thief.run(strategy, amounts, amountProof);
         assertTrue(thief.blocked());
         assertEq(_balance(address(thief)), 100 * USDC);
         assertEq(_balance(address(pot)), 5_000 * USDC);
@@ -139,11 +139,11 @@ contract RoutesTest is HushPotFixture {
         uint256 flowId = _create(owner, _mixed(2, 2), _amounts(4, 10 * USDC));
         _fund(owner, flowId, 50 * USDC);
         _approve(flowId);
-        address[] memory targets = _targets(flowId);
+        HushPot.Strategy memory strategy = _strategy(flowId);
         (externalEuint64[] memory amounts, bytes memory proof) = _seal(_amounts(4, 9 * USDC), agent);
         resetHCU();
         vm.prank(agent);
-        pot.run(flowId, targets, amounts, proof);
+        pot.run(flowId, strategy, amounts, proof);
         FhevmHCUMeter memory meter = lastHCU();
         emit log_named_uint("HCU per transaction", meter.transaction);
         emit log_named_uint("HCU depth", meter.maxHandle);
@@ -151,22 +151,23 @@ contract RoutesTest is HushPotFixture {
         assertLt(meter.maxHandle, 5_000_000);
     }
 
-    function test_tooHeavyFlowsAreRejected() public {
+    function test_tooHeavyFlowsNeverRun() public {
         _expectTooHeavy(_mixed(3, 0));
         _expectTooHeavy(_mixed(2, 3));
-        _create(owner, _mixed(1, 4), _amounts(5, 1));
     }
 
-    function _expectTooHeavy(HushPot.StepInput[] memory steps) private {
-        (externalEuint64[] memory limits, bytes memory proof) = _seal(_amounts(steps.length, 1), owner);
-        for (uint256 i = 0; i < steps.length; ++i) steps[i].limit = limits[i];
+    function _expectTooHeavy(HushPot.Step[] memory steps) private {
+        uint256 flowId = _create(owner, steps, _amounts(steps.length, 1));
+        _approve(flowId);
+        HushPot.Strategy memory strategy = _strategy(flowId);
+        (externalEuint64[] memory amounts, bytes memory proof) = _seal(_amounts(steps.length, 1), agent);
         vm.expectRevert(HushPot.InvalidFlow.selector);
-        vm.prank(owner);
-        pot.createFlow(agent, accountant, uint48(block.timestamp + 1), 0, steps, proof);
+        vm.prank(agent);
+        pot.run(flowId, strategy, amounts, proof);
     }
 
-    function _mixed(uint256 routes, uint256 pays) private view returns (HushPot.StepInput[] memory steps) {
-        steps = new HushPot.StepInput[](routes + pays);
+    function _mixed(uint256 routes, uint256 pays) private view returns (HushPot.Step[] memory steps) {
+        steps = new HushPot.Step[](routes + pays);
         for (uint256 i = 0; i < steps.length; ++i) {
             steps[i] = _step(HushPot.Rule.Capped, i < routes ? address(_swap) : budi);
             if (i < routes) steps[i].action = HushPot.Action.Route;
@@ -179,8 +180,8 @@ contract RoutesTest is HushPotFixture {
     }
 
     function _routeFlow(address creator, address route) private returns (uint256 flowId) {
-        HushPot.StepInput[] memory steps = new HushPot.StepInput[](1);
-        steps[0] = HushPot.StepInput(HushPot.Action.Route, HushPot.Rule.Capped, route, externalEuint64.wrap(0));
+        HushPot.Step[] memory steps = new HushPot.Step[](1);
+        steps[0] = HushPot.Step(HushPot.Action.Route, HushPot.Rule.Capped, route);
         flowId = _create(creator, steps, _bill(1_000 * USDC));
         _fund(creator, flowId, 1_000 * USDC);
         _approve(flowId);

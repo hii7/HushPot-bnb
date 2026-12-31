@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
-import {FHE, euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
+import {FHE, euint64, externalEuint256, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
 import {FheType} from "@fhevm/solidity/lib/FheType.sol";
 import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
 import {TypedValue} from "@fhevm/forge/TypedValue.sol";
@@ -16,6 +16,8 @@ abstract contract HushPotFixture is TestFhevm {
 
     uint64 internal constant USDC = 1e6;
     uint32 internal constant INTERVAL = 30 days;
+    uint256 internal constant STRATEGY_KEY = uint256(keccak256("strategy key"));
+    bytes internal constant SEALED_STRATEGY = "sealed strategy";
 
     TestUsdc internal usdc;
     ConfidentialWrapper internal token;
@@ -31,6 +33,7 @@ abstract contract HushPotFixture is TestFhevm {
     uint256 internal ownerKey;
     address internal accountant;
     uint256 internal accountantKey;
+    mapping(uint256 flowId => bytes) private _strategies;
 
     function setUp() public virtual override {
         super.setUp();
@@ -59,15 +62,33 @@ abstract contract HushPotFixture is TestFhevm {
         proof = input.inputProof();
     }
 
-    function _create(address creator, HushPot.StepInput[] memory steps, uint64[] memory limits) internal returns (uint256 flowId) {
-        (externalEuint64[] memory sealed_, bytes memory proof) = _seal(limits, creator);
-        for (uint256 i = 0; i < steps.length; ++i) steps[i].limit = sealed_[i];
-        vm.prank(creator);
-        flowId = pot.createFlow(agent, accountant, uint48(block.timestamp + 365 days), INTERVAL, steps, proof);
+    function _sealFlow(uint64[] memory limits, address creator)
+        internal
+        returns (externalEuint256 key, externalEuint64[5] memory sealed_, bytes memory proof)
+    {
+        TypedValue[] memory values = new TypedValue[](6);
+        values[0] = TypedValue(uint8(FheType.Uint256), STRATEGY_KEY);
+        for (uint256 i = 0; i < 5; ++i) values[i + 1] = TypedValue(uint8(FheType.Uint64), i < limits.length ? limits[i] : 0);
+        EncryptedInput memory input = encryptValues(values, address(pot), creator);
+        key = input.externalEuint256At(0);
+        for (uint256 i = 0; i < 5; ++i) sealed_[i] = input.externalEuint64At(i + 1);
+        proof = input.inputProof();
     }
 
-    function _step(HushPot.Rule rule, address target) internal pure returns (HushPot.StepInput memory) {
-        return HushPot.StepInput(HushPot.Action.Pay, rule, target, externalEuint64.wrap(0));
+    function _plan(HushPot.Step[] memory steps) internal view returns (HushPot.Strategy memory) {
+        return HushPot.Strategy(agent, accountant, uint48(block.timestamp + 365 days), INTERVAL, steps, keccak256("salt"));
+    }
+
+    function _create(address creator, HushPot.Step[] memory steps, uint64[] memory limits) internal returns (uint256 flowId) {
+        HushPot.Strategy memory strategy = _plan(steps);
+        (externalEuint256 key, externalEuint64[5] memory sealed_, bytes memory proof) = _sealFlow(limits, creator);
+        vm.prank(creator);
+        flowId = pot.createFlow(keccak256(abi.encode(strategy)), SEALED_STRATEGY, key, sealed_, proof);
+        _strategies[flowId] = abi.encode(strategy);
+    }
+
+    function _step(HushPot.Rule rule, address target) internal pure returns (HushPot.Step memory) {
+        return HushPot.Step(HushPot.Action.Pay, rule, target);
     }
 
     function _fund(address from, uint256 flowId, uint64 amount) internal {
@@ -81,24 +102,22 @@ abstract contract HushPotFixture is TestFhevm {
         pot.approveNext(flowId);
     }
 
-    function _targets(uint256 flowId) internal view returns (address[] memory targets) {
-        HushPot.Step[] memory steps = pot.getSteps(flowId);
-        targets = new address[](steps.length);
-        for (uint256 i = 0; i < steps.length; ++i) targets[i] = steps[i].target;
+    function _strategy(uint256 flowId) internal view returns (HushPot.Strategy memory) {
+        return abi.decode(_strategies[flowId], (HushPot.Strategy));
     }
 
     function _run(address runner, uint256 flowId, uint64[] memory bills) internal returns (uint256) {
-        address[] memory targets = _targets(flowId);
         externalEuint64[] memory amounts = new externalEuint64[](0);
         bytes memory proof;
         if (bills.length > 0) (amounts, proof) = _seal(bills, runner);
+        HushPot.Strategy memory strategy = _strategy(flowId);
         resetHCU();
         vm.prank(runner);
-        return pot.run(flowId, targets, amounts, proof);
+        return pot.run(flowId, strategy, amounts, proof);
     }
 
     function _payroll(uint64 funding) internal returns (uint256 flowId) {
-        HushPot.StepInput[] memory steps = new HushPot.StepInput[](4);
+        HushPot.Step[] memory steps = new HushPot.Step[](4);
         steps[0] = _step(HushPot.Rule.Fixed, budi);
         steps[1] = _step(HushPot.Rule.Fixed, sari);
         steps[2] = _step(HushPot.Rule.Fixed, joko);

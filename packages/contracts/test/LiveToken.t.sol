@@ -25,11 +25,11 @@ contract LiveTokenTest is HushPotFixture {
         vm.skip(!vm.envOr("LIVE_TOKEN", false));
         uint256 flowId = _payroll(5_000 * USDC);
         _approve(flowId);
-        address[] memory targets = _targets(flowId);
+        HushPot.Strategy memory strategy = _strategy(flowId);
         (externalEuint64[] memory amounts, bytes memory proof) = _seal(_bill(501 * USDC), agent);
         resetHCU();
         vm.prank(agent);
-        pot.run(flowId, targets, amounts, proof);
+        pot.run(flowId, strategy, amounts, proof);
         FhevmHCUMeter memory meter = lastHCU();
         emit log_named_uint("HCU per transaction", meter.transaction);
         emit log_named_uint("HCU depth", meter.maxHandle);
