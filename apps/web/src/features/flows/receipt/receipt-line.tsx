@@ -1,5 +1,5 @@
 import { ProhibitIcon } from "@phosphor-icons/react";
-import { STEP_TRAITS, type Step, type StepResult } from "@hushpot/domain";
+import { STEP_TRAITS, type SealedStep, type StepResult } from "@hushpot/domain";
 import { SealedAmount } from "@/shared/ui/sealed-amount";
 import { StatusLabel } from "@/shared/ui/status-label";
 import { LabelledCell } from "../ui/labelled-cell";
@@ -10,7 +10,7 @@ import { StepProgress } from "./step-progress";
 import { canReadPaid, canReadRequested, type ReceiptView } from "./viewers";
 
 type ReceiptLineProps = {
-  step: Step;
+  step: SealedStep;
   position: number;
   result: StepResult;
   view: ReceiptView;
@@ -45,7 +45,7 @@ export function ReceiptLine({ step, position, result, view }: ReceiptLineProps) 
         {visiblyUnpaid ? (
           <StatusLabel tone="stop">Not paid</StatusLabel>
         ) : (
-          <StepProgress kind={step.kind} progress={result.progress} />
+          <StepProgress progress={result.progress} />
         )}
       </LabelledCell>
       {visiblyUnpaid && (

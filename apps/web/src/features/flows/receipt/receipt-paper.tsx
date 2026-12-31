@@ -1,4 +1,4 @@
-import type { Flow, Run } from "@hushpot/domain";
+import { needsSettling, type Flow, type Run } from "@hushpot/domain";
 import { Logo } from "@/shared/ui/logo";
 import { NetworkChips } from "../ui/network-chips";
 import { NOTCHED } from "./paper-edges";
@@ -6,9 +6,13 @@ import { formatReceiptTime, ReceiptFacts } from "./receipt-facts";
 import { RECEIPT_GRID } from "./receipt-grid";
 import { ReceiptLine } from "./receipt-line";
 import { ReceiptTotal } from "./receipt-total";
+import { SettleCard } from "./settle-card";
+import { TransactionLink } from "./transaction-link";
 import type { ReceiptView } from "./viewers";
 
-export function ReceiptPaper({ flow, run, view }: { flow: Flow; run: Run; view: ReceiptView }) {
+type ReceiptPaperProps = { flow: Flow; run: Run; view: ReceiptView; canSettle: boolean };
+
+export function ReceiptPaper({ flow, run, view, canSettle }: ReceiptPaperProps) {
   const resultByStep = new Map(run.results.map((result) => [result.stepId, result]));
   return (
     <article className="mx-auto w-full max-w-[52rem] text-ink drop-shadow-[0_24px_32px_rgb(8_18_70/0.35)]">
@@ -40,13 +44,12 @@ export function ReceiptPaper({ flow, run, view }: { flow: Flow; run: Run; view: 
             })}
           </ol>
         </div>
+        {canSettle && needsSettling(run) && <SettleCard flow={flow} run={run} />}
         <ReceiptTotal steps={flow.steps} results={run.results} view={view} />
       </div>
       <div style={NOTCHED.top} className="rounded-b-[1.5rem] bg-paper px-5 pb-7 sm:px-10">
         <div className="grid gap-1 border-t-2 border-dashed border-line-strong pt-7 text-sm">
-          <p className="text-xs text-slate">Transaction hash, preview data</p>
-          <p className="font-mono text-xs break-all">{run.txHash}</p>
-          <p className="text-xs text-slate">This run happened in the preview, so there is nothing to look up on BscScan.</p>
+          <TransactionLink run={run} />
         </div>
       </div>
     </article>

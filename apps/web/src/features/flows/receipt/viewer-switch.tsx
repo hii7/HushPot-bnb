@@ -8,11 +8,13 @@ type ViewerSwitchProps = {
   flow: Flow;
   viewer: ReceiptViewer;
   revealed: boolean;
+  opening: boolean;
+  canOpen: boolean;
   onViewer: (viewer: ReceiptViewer) => void;
   onReveal: (revealed: boolean) => void;
 };
 
-export function ViewerSwitch({ flow, viewer, revealed, onViewer, onReveal }: ViewerSwitchProps) {
+export function ViewerSwitch({ flow, viewer, revealed, opening, canOpen, onViewer, onReveal }: ViewerSwitchProps) {
   const copy = findViewer(viewer);
   return (
     <div className="mx-auto grid w-full max-w-[52rem] gap-5">
@@ -33,10 +35,11 @@ export function ViewerSwitch({ flow, viewer, revealed, onViewer, onReveal }: Vie
         <p aria-live="polite" className="min-h-16 min-w-0 flex-1 content-center text-sm text-white/90 sm:min-h-0">
           {copy && explainView(copy, flow.steps)}
         </p>
-        {copy?.opensAmounts && (
+        {canOpen && copy?.opensAmounts && (
           <RevealToggle
             subject="amounts"
             revealed={revealed}
+            opening={opening}
             onChange={onReveal}
             onNavy
             className="max-sm:w-full"

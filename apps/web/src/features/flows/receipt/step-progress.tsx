@@ -1,14 +1,16 @@
 import { CheckCircleIcon, CircleNotchIcon } from "@phosphor-icons/react";
-import { STEP_TRAITS, type StepKind, type StepProgress as Progress, type StepTraits } from "@hushpot/domain";
+import type { StepProgress as Progress } from "@hushpot/domain";
 import { StatusLabel } from "@/shared/ui/status-label";
 
-const PENDING_COPY: Record<StepTraits["settlement"], string> = {
-  instant: "Sending",
-  batched: "Settling in a batch",
-  external: "Crossing the bridge",
+const COPY: Record<Progress, string> = {
+  queued: "Waiting in a batch",
+  settling: "Batch is settling",
+  claimable: "Ready to collect",
+  refundable: "Ready to refund",
+  settled: "Settled",
 };
 
-export function StepProgress({ kind, progress }: { kind: StepKind; progress: Progress }) {
+export function StepProgress({ progress }: { progress: Progress }) {
   const settled = progress === "settled";
   return (
     <StatusLabel tone={settled ? "ok" : "seal"}>
@@ -16,9 +18,9 @@ export function StepProgress({ kind, progress }: { kind: StepKind; progress: Pro
         {settled ? (
           <CheckCircleIcon size={14} weight="fill" aria-hidden="true" />
         ) : (
-          <CircleNotchIcon size={14} aria-hidden="true" className="animate-spin" />
+          <CircleNotchIcon size={14} aria-hidden="true" />
         )}
-        {settled ? "Settled" : PENDING_COPY[STEP_TRAITS[kind].settlement]}
+        {COPY[progress]}
       </span>
     </StatusLabel>
   );

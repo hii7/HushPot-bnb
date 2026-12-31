@@ -1,4 +1,4 @@
-import { accessToPaid, accessToRequested, settlesInPublic, type Step, type Viewer } from "@hushpot/domain";
+import { accessToPaid, accessToRequested, settlesInPublic, type SealedStep, type Viewer } from "@hushpot/domain";
 
 export type ReceiptViewer = Exclude<Viewer, "recipient">;
 
@@ -45,14 +45,14 @@ export function findViewer(viewer: ReceiptViewer): ViewerCopy | undefined {
   return RECEIPT_VIEWERS.find((entry) => entry.value === viewer);
 }
 
-export function explainView(copy: ViewerCopy, steps: readonly Step[]): string {
+export function explainView(copy: ViewerCopy, steps: readonly SealedStep[]): string {
   return (steps.some(settlesInPublic) && copy.bridgeExplanation) || copy.explanation;
 }
 
-export function canReadRequested({ viewer, opened }: ReceiptView, step: Step): boolean {
+export function canReadRequested({ viewer, opened }: ReceiptView, step: SealedStep): boolean {
   return opened && accessToRequested(viewer, step) === "visible";
 }
 
-export function canReadPaid({ viewer, opened }: ReceiptView, step: Step): boolean {
+export function canReadPaid({ viewer, opened }: ReceiptView, step: SealedStep): boolean {
   return opened && accessToPaid(viewer, step) === "visible";
 }
