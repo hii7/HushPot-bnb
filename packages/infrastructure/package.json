@@ -5,14 +5,18 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./agent": "./src/agent/index.ts"
+    "./agent": "./src/agent/index.ts",
+    "./private-earn": "./src/private-earn/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",
     "abi": "node scripts/write-abi.mjs",
+    "mainnet:simulate": "./scripts/simulate-mainnet.sh",
+    "test:private-earn": "tsx test/private-earn.mts",
     "testnet:deploy": "forge build --root ../contracts && node scripts/deploy-testnet.mjs"
   },
   "dependencies": {
+    "@0xbow/privacy-pools-v2-sdk": "1.1.0",
     "@hushpot/application": "workspace:*",
     "@hushpot/domain": "workspace:*",
     "@modelcontextprotocol/server": "2.6.0",
@@ -21,6 +25,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "tsx": "^4.23.18",
     "typescript": "^5"
   }
 }
