@@ -1,0 +1,18 @@
+{
+  "name": "@hushpot/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "forge build",
+    "test": "forge test",
+    "testnet:check": "forge script script/Deploy.s.sol --rpc-url https://bsc-testnet-rpc.publicnode.com"
+  },
+  "devDependencies": {
+    "@fhevm/forge": "0.14.2",
+    "@fhevm/solidity": "0.14.9",
+    "@openzeppelin/confidential-contracts": "0.5.3",
+    "@openzeppelin/contracts": "^5.4.0",
+    "encrypted-types": "^0.0.4",
+    "forge-std": "git+https://github.com/foundry-rs/forge-std.git#v1.11.0"
+  }
+}
