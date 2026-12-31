@@ -6,6 +6,7 @@ import { Hero } from "@/features/landing/hero";
 import { LandingFooter } from "@/features/landing/landing-footer";
 import { LandingHeader } from "@/features/landing/landing-header";
 import { LandingMotion } from "@/features/landing/motion/landing-motion";
+import { StackMarquee } from "@/features/landing/stack-marquee";
 import { StepCarousel } from "@/features/landing/step-carousel";
 import { ViewerOrbits } from "@/features/landing/viewer-orbits";
 
@@ -15,6 +16,7 @@ export default function LandingPage() {
       <LandingHeader />
       <main>
         <Hero />
+        <StackMarquee />
         <CanvasPreview />
         <ContractChecks />
         <ViewerOrbits />

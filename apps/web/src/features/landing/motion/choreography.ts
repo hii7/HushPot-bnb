@@ -10,6 +10,7 @@ import { revealHeadings } from "./headings";
 import { heroScene } from "./hero-scene";
 import { orbitsScene } from "./orbits-scene";
 import type { Scene } from "./scene";
+import { stackScene } from "./stack-scene";
 import { stepsScene } from "./steps-scene";
 import { trackWires } from "./wires";
 
@@ -17,6 +18,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const SCENES: Record<string, Scene> = {
   hero: heroScene,
+  stack: stackScene,
   canvas: canvasScene,
   checks: checksScene,
   orbits: orbitsScene,
