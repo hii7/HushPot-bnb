@@ -2,7 +2,7 @@ import type { PublishStage } from "@hushpot/application";
 import { CheckCircleIcon, CircleIcon, CircleNotchIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
 
-const ROWS = ["Encrypt the amounts", "Publish the flow and fill the pot", "MCP server ready"];
+const ROWS = ["Seal the strategy and amounts", "Publish the flow and fill the pot", "MCP server ready"];
 
 const PROGRESS: Record<PublishStage, { row: number; hint: string }> = {
   encrypting: { row: 0, hint: "Up to 40 seconds. Your wallet may ask for one free signature to check your balance" },
