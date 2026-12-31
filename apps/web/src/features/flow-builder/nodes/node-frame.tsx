@@ -4,7 +4,7 @@ import clsx from "clsx";
 import type { CSSProperties, ReactNode } from "react";
 import type { Progress } from "./use-progress";
 
-export type Glow = { color: string; blend?: string; from: "top" | "bottom" };
+export type Glow = { color: string; blend?: string; from: "top" | "bottom"; contained?: boolean };
 
 type NodeFrameProps = {
   glow: Glow;
@@ -23,8 +23,8 @@ const GLOW_SPOTS: Record<Glow["from"], Record<string, string>> = {
   bottom: { "--glow-edge": "100%", "--glow-haze": "100%" },
 };
 
-function glowStyle({ color, blend = color, from }: Glow): CSSProperties {
-  return { "--glow": color, "--glow-alt": blend, ...GLOW_SPOTS[from] } as CSSProperties;
+function glowStyle({ color, blend = color, from, contained = false }: Glow): CSSProperties {
+  return { "--glow": color, "--glow-alt": blend, ...(contained && { "--glow-spread": "0rem" }), ...GLOW_SPOTS[from] } as CSSProperties;
 }
 
 export function NodeFrame({ glow, alwaysLit = false, logo, title, maker, badge, selected, progress, children }: NodeFrameProps) {

@@ -9,7 +9,6 @@ import {
   type StepKind,
   type StepTraits,
 } from "@hushpot/domain";
-import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import type { ReactNode } from "react";
 import { SelectField } from "@/shared/ui/field";
 import { BrandLogo } from "@/shared/brand/brand-logo";
@@ -23,7 +22,7 @@ type StepOf<Kind extends StepKind> = Extract<Step, { kind: Kind }>;
 type StepDefinition<Definition extends Step> = {
   purpose: string;
   destination: string;
-  sample: ReactNode;
+  yields: string;
   create: (id: string) => Definition;
   target: (step: Definition) => string;
   emblem: (step: Definition, size: number) => ReactNode;
@@ -34,33 +33,13 @@ type StepDefinition<Definition extends Step> = {
 
 const BRIDGE_CHAINS: readonly BridgeChain[] = ["Base", "Arbitrum", "Ethereum"];
 
-function SwapRoute() {
-  return (
-    <span className="flex items-center gap-1.5">
-      <TokenLogo token="cUSDC" size={16} />
-      <ArrowRightIcon size={10} weight="bold" className="text-field" />
-      <TokenLogo token="cBNB" size={16} />
-    </span>
-  );
-}
-
-function ChainLogos() {
-  return (
-    <span className="flex gap-0.5">
-      {BRIDGE_CHAINS.map((chain) => (
-        <ChainEmblem key={chain} chain={chain} size={18} />
-      ))}
-    </span>
-  );
-}
-
 const NO_RECIPIENT_TEXT = "No recipient yet";
 
 const STEP_CATALOG: { [Kind in StepKind]: StepDefinition<StepOf<Kind>> } = {
   pay: {
     purpose: "Send to one wallet",
     destination: "Who gets paid",
-    sample: <TokenLogo token="cUSDC" size={16} />,
+    yields: "Wallet",
     create: (id) => ({ id, kind: "pay", label: "New payment", rule: "fixed", limit: 0n, recipient: NO_RECIPIENT }),
     target: (step) => (isAddress(step.recipient) ? shortenAddress(step.recipient) : NO_RECIPIENT_TEXT),
     emblem: (step, size) => <WalletEmblem address={step.recipient} name={step.label} size={size} />,
@@ -73,7 +52,7 @@ const STEP_CATALOG: { [Kind in StepKind]: StepDefinition<StepOf<Kind>> } = {
   swap: {
     purpose: "Into private BNB",
     destination: "What you swap into",
-    sample: <SwapRoute />,
+    yields: "cBNB",
     create: (id) => ({ id, kind: "swap", label: "Gas reserve", rule: "capped", limit: 0n, receive: "cBNB" }),
     target: (step) => `cUSDC to ${step.receive}`,
     emblem: (step, size) => <PairEmblem from="cUSDC" to={step.receive} size={size} />,
@@ -87,7 +66,7 @@ const STEP_CATALOG: { [Kind in StepKind]: StepDefinition<StepOf<Kind>> } = {
   yield: {
     purpose: "Deposit idle cash",
     destination: "Where it is deposited",
-    sample: <TokenLogo token="cUSDC" size={16} />,
+    yields: "Vault",
     create: (id) => ({
       id,
       kind: "yield",
@@ -108,7 +87,7 @@ const STEP_CATALOG: { [Kind in StepKind]: StepDefinition<StepOf<Kind>> } = {
   bridge: {
     purpose: "To another chain",
     destination: "Where it goes",
-    sample: <ChainLogos />,
+    yields: "Chain",
     create: (id) => ({
       id,
       kind: "bridge",
@@ -160,7 +139,7 @@ export const PALETTE = TESTNET_KINDS.map((kind) => ({
   kind,
   title: STEP_TRAITS[kind].title,
   purpose: STEP_CATALOG[kind].purpose,
-  sample: STEP_CATALOG[kind].sample,
+  yields: STEP_CATALOG[kind].yields,
 }));
 
 export function isStepKind(value: string): value is StepKind {

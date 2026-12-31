@@ -6,7 +6,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { useBuilderStore } from "./builder-store";
 import { STARTER_DRAFT } from "./model/examples";
 import { Inspector } from "./panels/inspector";
-import { StepDock } from "./panels/step-dock";
+import { StepTray } from "./panels/step-tray";
 import { StepList } from "./step-list";
 import { Toolbar } from "./toolbar/toolbar";
 import { usePublishing } from "./use-publishing";
@@ -79,12 +79,12 @@ export function FlowBuilder() {
           </div>
         )}
         {wide !== false && (
-          <div className="hidden min-h-0 flex-1 min-[900px]:grid min-[900px]:grid-cols-[minmax(0,1fr)_21.5rem]">
-            <section aria-label="Canvas" className="relative min-h-0">
+          <div className="hidden min-h-0 flex-1 min-[900px]:flex">
+            <StepTray />
+            <section aria-label="Canvas" className="relative min-w-0 flex-1">
               {wide ? <FlowCanvas /> : <CanvasSkeleton />}
-              <StepDock />
             </section>
-            <aside aria-label="Inspector" className="mr-4 mb-4 overflow-y-auto rounded-[0.875rem] border border-rim/13 bg-shell">
+            <aside aria-label="Inspector" className="mr-4 mb-4 w-72 shrink-0 overflow-y-auto min-[1360px]:w-82 rounded-[0.875rem] border border-rim/13 bg-shell">
               <Inspector />
             </aside>
           </div>
