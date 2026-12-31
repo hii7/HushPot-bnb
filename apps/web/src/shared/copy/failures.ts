@@ -1,5 +1,6 @@
 import {
   MINIMUM_EARN_DEPOSIT,
+  type BridgeFailure,
   type EarnFailure,
   type FlowFailure,
   type FundFailure,
@@ -95,4 +96,9 @@ export const EARN_FAILURES: Record<Exclude<EarnFailure, "offline">, string> = {
   "below-minimum": `Deposit at least ${formatUsdt(MINIMUM_EARN_DEPOSIT)}`,
   "insufficient-balance": "That is more than your test USDT",
   unavailable: "That did not go through. Nothing moved, so you can try again",
+};
+
+export const BRIDGE_FAILURES: Record<BridgeFailure, string> = {
+  "no-tokens": "NEAR Intents did not send its list of tokens. Try again in a moment",
+  "no-quote": "NEAR Intents gave no quote. Try a larger amount or another token",
 };

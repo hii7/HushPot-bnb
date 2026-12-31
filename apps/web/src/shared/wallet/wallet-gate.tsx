@@ -24,7 +24,7 @@ const TITLES: Partial<Record<WalletStatus, { title: string; text: string }>> = {
   },
 };
 
-function GateAction({ status }: { status: WalletStatus }) {
+export function GateAction({ status }: { status: WalletStatus }) {
   const connect = useWalletStore((state) => state.connect);
   const switchNetwork = useWalletStore((state) => state.switchNetwork);
   const [busy, setBusy] = useState(false);
