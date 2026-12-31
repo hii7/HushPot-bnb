@@ -1,4 +1,4 @@
-import { STEP_TRAITS, type AmountRule, type Step } from "./step";
+import type { AmountRule } from "./step";
 
 export type Viewer = "public" | "agent" | "recipient" | "accountant" | "owner";
 
@@ -69,17 +69,3 @@ export const REQUESTED_FIELD: Record<AmountRule, PrivateField> = {
   fixed: "fixed-amount",
   capped: "capped-amount",
 };
-
-type StepExposure = Pick<Step, "kind" | "rule">;
-
-export function settlesInPublic({ kind }: Pick<Step, "kind">): boolean {
-  return STEP_TRAITS[kind].settlement === "external";
-}
-
-export function accessToRequested(viewer: Viewer, step: StepExposure): Access {
-  return settlesInPublic(step) ? "visible" : accessFor(viewer, REQUESTED_FIELD[step.rule]);
-}
-
-export function accessToPaid(viewer: Viewer, step: Pick<Step, "kind">): Access {
-  return settlesInPublic(step) ? "visible" : accessFor(viewer, "unpaid-step");
-}

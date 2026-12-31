@@ -26,11 +26,6 @@ describe("reviewDraft", () => {
     expect(isPublishable(issues)).toBe(false);
   });
 
-  it("blocks a bridge, which has no testnet", () => {
-    const step = { id: "out", kind: "bridge", label: "Out", rule: "fixed", limit: 1n, recipient, chain: "Base" } as const;
-    expect(reviewDraft({ ...draft, steps: [step] }).map((entry) => entry.code)).toEqual(["unavailable-step"]);
-  });
-
   it.each([
     [2, 2, []],
     [1, 4, []],
