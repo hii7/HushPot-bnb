@@ -1,11 +1,21 @@
-import type { AmountOpener, FlowNameBook, FlowReader, Result, RunReader, WalletFailure } from "@hushpot/application";
-import { succeed } from "@hushpot/application";
-import type { Address, Flow, Run, StepProgress, StepResult } from "@hushpot/domain";
+import type {
+  AmountOpener,
+  FlowNameBook,
+  FlowReader,
+  Result,
+  RunReader,
+  StrategyKeyBook,
+  StrategyOpener,
+  WalletFailure,
+} from "@hushpot/application";
+import { fail, succeed } from "@hushpot/application";
+import type { Address, Flow, Run, SealedFlow, StepProgress, StepResult } from "@hushpot/domain";
 import { parseEventLogs, type Hex, type PublicClient } from "viem";
 import { flowBatcherAbi } from "./abi/flow-batcher";
 import { hushPotAbi } from "./abi/hush-pot";
 import type { Deployment } from "./deployments";
-import { readFlow, stepTarget, type StoredFlow, type StoredStep } from "./flow-mapper";
+import { readFlow, stepTarget, type StoredFlow } from "./flow-mapper";
+import { openStrategy, readStrategyKey } from "./strategy";
 import type { SealedValue, ZamaClient } from "./zama-client";
 
 const NO_OWNER = "0x0000000000000000000000000000000000000000";
@@ -20,28 +30,44 @@ type StoredRun = {
   batches: readonly bigint[];
 };
 
-export class ChainFlows implements FlowReader, RunReader, AmountOpener {
+export class ChainFlows implements FlowReader, RunReader, AmountOpener, StrategyOpener {
   constructor(
     private readonly deployment: Deployment,
     private readonly reader: PublicClient,
     private readonly names: FlowNameBook,
+    private readonly strategyKeys: StrategyKeyBook,
     private readonly zama: Pick<ZamaClient, "open">,
   ) {}
 
-  async list(owner: Address): Promise<Flow[]> {
+  async list(owner: Address): Promise<(Flow | SealedFlow)[]> {
     const ids = await this.read("flowsOwnedBy", [owner]);
-    const flows = await Promise.all(ids.map((id) => this.find(Number(id))));
+    const flows = await Promise.all(ids.map((id) => this.find(Number(id), owner)));
     return flows.filter((flow) => flow !== null).toReversed();
   }
 
-  async find(id: number): Promise<Flow | null> {
-    const [flow, steps] = await this.stored(id);
-    if (flow.owner === NO_OWNER) return null;
-    return readFlow(id, flow, steps, this.names.read(id), this.deployment);
+  async find(id: number, viewer: Address | null): Promise<Flow | SealedFlow | null> {
+    const stored = await this.stored(id);
+    if (stored.owner === NO_OWNER) return null;
+    const key = this.strategyKeys.read(id, viewer);
+    const strategy = key && (await openStrategy(stored.sealedStrategy, stored.strategyHash, key));
+    if (key && strategy) return readFlow(id, stored, strategy, key, this.names.read(id), this.deployment);
+    return { id, owner: stored.owner, canOpen: viewer !== null && (await this.read("canOpenStrategy", [BigInt(id), viewer])) };
+  }
+
+  async openStrategies(viewer: Address, flowIds: readonly number[]): Promise<Result<null, WalletFailure>> {
+    const flows = await Promise.all(flowIds.map(async (id) => ({ id, handle: (await this.stored(id)).strategyKey })));
+    const opened = await this.zama.open(flows.map(({ handle }) => this.fromHushPot(handle)));
+    if (!opened.ok) return opened;
+    for (const { id, handle } of flows) {
+      const key = opened.value.get(handle);
+      if (key === undefined) return fail("unavailable");
+      this.strategyKeys.save(id, viewer, readStrategyKey(key));
+    }
+    return succeed(null);
   }
 
   async listByFlow(flow: Flow): Promise<Run[]> {
-    const [{ runCount }] = await this.stored(flow.id);
+    const { runCount } = await this.stored(flow.id);
     const ids = Array.from({ length: runCount }, (_, index) => runCount - index);
     return Promise.all(ids.map((id) => this.readRun(flow, id)));
   }
@@ -62,13 +88,13 @@ export class ChainFlows implements FlowReader, RunReader, AmountOpener {
   }
 
   async openFlow(flow: Flow): Promise<Result<Flow, WalletFailure>> {
-    const [stored, steps] = await this.stored(flow.id);
-    const opened = await this.zama.open([stored.pot, ...steps.map((step) => step.limit)].map(this.fromHushPot));
+    const stored = await this.stored(flow.id);
+    const opened = await this.zama.open([stored.pot, ...stored.limits].map(this.fromHushPot));
     if (!opened.ok) return opened;
     return succeed({
       ...flow,
       pot: opened.value.get(stored.pot) ?? null,
-      steps: flow.steps.map((step, index) => ({ ...step, limit: opened.value.get(steps[index]?.limit ?? "0x") ?? null })),
+      steps: flow.steps.map((step, index) => ({ ...step, limit: opened.value.get(stored.limits[index] ?? "0x") ?? null })),
     });
   }
 
@@ -119,22 +145,22 @@ export class ChainFlows implements FlowReader, RunReader, AmountOpener {
     return closed ? "settled" : (BATCH_PROGRESS[state] ?? "queued");
   }
 
-  private async stored(id: number): Promise<[StoredFlow, readonly StoredStep[]]> {
-    return Promise.all([this.read("getFlow", [BigInt(id)]), this.read("getSteps", [BigInt(id)])]);
+  private stored(id: number): Promise<StoredFlow> {
+    return this.read("getFlow", [BigInt(id)]);
   }
 
   private storedRun(flowId: number, runId: number): Promise<StoredRun> {
     return this.read("getRun", [BigInt(flowId), BigInt(runId)]);
   }
 
-  private read<Name extends "flowsOwnedBy" | "getFlow" | "getSteps" | "getRun">(functionName: Name, args: readonly unknown[]) {
+  private read<Name extends "flowsOwnedBy" | "canOpenStrategy" | "getFlow" | "getRun">(functionName: Name, args: readonly unknown[]) {
     return this.reader.readContract({
       address: this.deployment.hushPot,
       abi: hushPotAbi,
       functionName,
       args: args as never,
     }) as Promise<
-      { flowsOwnedBy: readonly bigint[]; getFlow: StoredFlow; getSteps: readonly StoredStep[]; getRun: StoredRun }[Name]
+      { flowsOwnedBy: readonly bigint[]; canOpenStrategy: boolean; getFlow: StoredFlow; getRun: StoredRun }[Name]
     >;
   }
 }

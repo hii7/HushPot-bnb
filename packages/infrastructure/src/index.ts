@@ -5,6 +5,7 @@ export * from "./chain-funds";
 export * from "./deployments";
 export * from "./flow-gateway";
 export * from "./local-names";
+export * from "./local-strategy-keys";
 export * from "./system-clock";
 export * from "./transactions";
 export * from "./zama-client";

@@ -9,7 +9,7 @@ const CONTRACT_FAILURES: Record<string, RunFailure> = {
   Expired: "expired",
   TooEarly: "too-early",
   NeedsApproval: "needs-approval",
-  WrongRecipient: "wrong-recipient",
+  WrongStrategy: "wrong-recipient",
   WrongAmountCount: "missing-amount",
 };
 

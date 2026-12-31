@@ -9,21 +9,27 @@ import {
   type PublishStage,
   type Result,
   type RunFailure,
+  type StrategyKeyBook,
 } from "@hushpot/application";
-import { stepRecipient, type Address, type Flow, type Run, type SealedStep, type StepInput } from "@hushpot/domain";
+import { MAX_STEPS, type Address, type Flow, type Run, type StepInput } from "@hushpot/domain";
 import { encodeAbiParameters, parseEventLogs, type Hex, type Log, type PublicClient } from "viem";
 import { confidentialWrapperAbi } from "./abi/confidential-wrapper";
 import { flowBatcherAbi } from "./abi/flow-batcher";
 import { hushPotAbi } from "./abi/hush-pot";
 import { readContractFailure, readWalletFailure } from "./contract-failure";
 import type { Deployment } from "./deployments";
-import { daysToSeconds, PAY_ACTION, ROUTE_ACTION, RULES, stepTarget, toSeconds } from "./flow-mapper";
+import { describeStrategy, stepTarget } from "./flow-mapper";
+import { createStrategyKey, hashStrategy, sealStrategy } from "./strategy";
 import type { ContractCall, Transactions } from "./transactions";
 import type { ZamaClient } from "./zama-client";
 
-const NO_ADDRESS = "0x0000000000000000000000000000000000000000";
+type Plain = { value: bigint; type: "euint64" | "euint256" };
 
 type Sealed = { handles: readonly Hex[]; proof: Hex };
+
+function asAmounts(amounts: readonly bigint[]): Plain[] {
+  return amounts.map((value) => ({ value, type: "euint64" }));
+}
 
 function fundingNote(flowId: number): Hex {
   return encodeAbiParameters([{ type: "uint256" }], [BigInt(flowId)]);
@@ -35,6 +41,7 @@ function readCreatedId(logs: Log[]): number | null {
 }
 
 export class FlowGateway implements FlowWriter {
+  private strategyKey = createStrategyKey();
   private readonly sealedAmounts = new Map<Address, { key: string; sealed: Promise<Result<Sealed, FlowFailure>> }>();
 
   constructor(
@@ -42,6 +49,7 @@ export class FlowGateway implements FlowWriter {
     private readonly reader: PublicClient,
     private readonly zama: ZamaClient,
     private readonly transactions: Transactions,
+    private readonly strategyKeys: StrategyKeyBook,
   ) {}
 
   async rehearse(flow: NewFlow): Promise<Result<bigint, FlowFailure>> {
@@ -73,9 +81,12 @@ export class FlowGateway implements FlowWriter {
     const covered = await this.canCover(flow);
     if (!covered.ok) return covered;
 
+    const strategyKey = this.strategyKey;
+    this.strategyKey = createStrategyKey();
     this.sealedAmounts.clear();
     onStage("confirming-once");
     const together = await this.publishTogether(args.value, pot.value, approveFirstRun);
+    if (together.ok) this.strategyKeys.save(together.value.flowId, flow.owner, strategyKey);
     if (together.ok || together.error !== "separately") return together as Result<PublishedFlow, FundFailure>;
 
     onStage("creating");
@@ -83,6 +94,7 @@ export class FlowGateway implements FlowWriter {
     if (!receipt.ok) return receipt;
     const flowId = readCreatedId(receipt.value.logs);
     if (flowId === null) return fail("unavailable");
+    this.strategyKeys.save(flowId, flow.owner, strategyKey);
     onStage("funding");
     const funded = await this.transactions.send<FundFailure>(this.fundCall(flowId, pot.value));
     if (funded.ok && approveFirstRun) {
@@ -122,10 +134,14 @@ export class FlowGateway implements FlowWriter {
     const amounts = flow.steps.filter((step) => step.rule === "capped").map((step) => bySteps.get(step.id)?.amount);
     if (amounts.some((amount) => amount === undefined)) return fail("missing-amount");
 
-    const sealed = amounts.length > 0 ? await this.seal(amounts as bigint[], null, this.deployment.hushPot) : succeed<Sealed>({ handles: [], proof: "0x" });
+    const sealed = amounts.length > 0 ? await this.seal(asAmounts(amounts as bigint[]), null, this.deployment.hushPot) : succeed<Sealed>({ handles: [], proof: "0x" });
     if (!sealed.ok) return sealed;
-    const targets = flow.steps.map((step) => this.statedTarget(step, bySteps.get(step.id)));
-    const receipt = await this.call<RunFailure>("run", [BigInt(flow.id), targets, sealed.value.handles, sealed.value.proof]);
+    const stated = flow.steps.map((step) => {
+      const recipient = step.kind === "pay" ? bySteps.get(step.id)?.recipient : null;
+      return step.kind === "pay" && recipient ? { ...step, recipient } : step;
+    });
+    const strategy = describeStrategy({ ...flow, steps: stated }, flow.strategyKey, this.deployment);
+    const receipt = await this.call<RunFailure>("run", [BigInt(flow.id), strategy, sealed.value.handles, sealed.value.proof]);
     if (!receipt.ok) return receipt;
     const [started] = parseEventLogs({ abi: hushPotAbi, eventName: "FlowRun", logs: receipt.value.logs });
     return started ? succeed(Number(started.args.runId)) : fail("unavailable");
@@ -194,42 +210,29 @@ export class FlowGateway implements FlowWriter {
     }
   }
 
-  private statedTarget(step: SealedStep, input: StepInput | undefined): `0x${string}` {
-    return (stepRecipient(step) && input?.recipient) || stepTarget(step, this.deployment);
-  }
-
   private async describe(flow: NewFlow): Promise<Result<readonly unknown[], FlowFailure>> {
-    const sealed = await this.sealLimits(flow);
+    const { strategyKey } = this;
+    const strategy = describeStrategy(flow, strategyKey, this.deployment);
+    const [sealed, sealedStrategy] = await Promise.all([this.sealLimits(flow, strategyKey), sealStrategy(strategy, strategyKey)]);
     if (!sealed.ok) return sealed;
-    const steps = flow.steps.map((step, index) => ({
-      action: step.kind === "pay" ? PAY_ACTION : ROUTE_ACTION,
-      rule: RULES.indexOf(step.rule),
-      target: stepTarget(step, this.deployment),
-      limit: sealed.value.handles[index],
-    }));
-    return succeed([
-      flow.agent,
-      flow.accountant ?? NO_ADDRESS,
-      toSeconds(flow.expiresAt),
-      daysToSeconds(flow.intervalDays),
-      steps,
-      sealed.value.proof,
-    ]);
+    const [sealedKey, ...limits] = sealed.value.handles;
+    return succeed([hashStrategy(strategy), sealedStrategy, sealedKey, limits, sealed.value.proof]);
   }
 
-  private sealLimits({ owner, steps }: NewFlow): Promise<Result<Sealed, FlowFailure>> {
-    return this.sealOnce(steps.map((step) => step.limit), owner, this.deployment.hushPot);
+  private sealLimits({ owner, steps }: NewFlow, strategyKey: Hex): Promise<Result<Sealed, FlowFailure>> {
+    const limits = Array.from({ length: MAX_STEPS }, (_, index) => steps[index]?.limit ?? 0n);
+    return this.sealOnce([{ value: BigInt(strategyKey), type: "euint256" }, ...asAmounts(limits)], owner, this.deployment.hushPot);
   }
 
   private sealPot({ owner, pot }: NewFlow): Promise<Result<Sealed, FlowFailure>> {
-    return this.sealOnce([pot], owner, this.deployment.privateUsdc);
+    return this.sealOnce(asAmounts([pot]), owner, this.deployment.privateUsdc);
   }
 
-  private async sealOnce(amounts: readonly bigint[], owner: Address, contract: Address): Promise<Result<Sealed, FlowFailure>> {
-    const key = [owner, ...amounts].join();
+  private async sealOnce(values: readonly Plain[], owner: Address, contract: Address): Promise<Result<Sealed, FlowFailure>> {
+    const key = [owner, ...values.map(({ value }) => value)].join();
     const known = this.sealedAmounts.get(contract);
     if (known?.key === key) return known.sealed;
-    const sealed = this.seal(amounts, owner, contract);
+    const sealed = this.seal(values, owner, contract);
     this.sealedAmounts.set(contract, { key, sealed });
     const outcome = await sealed;
     if (!outcome.ok && this.sealedAmounts.get(contract)?.sealed === sealed) this.sealedAmounts.delete(contract);
@@ -286,7 +289,7 @@ export class FlowGateway implements FlowWriter {
   }
 
   private async seal(
-    amounts: readonly bigint[],
+    values: readonly Plain[],
     sender: Address | null,
     contractAddress: Address,
   ): Promise<Result<Sealed, FlowFailure>> {
@@ -296,7 +299,7 @@ export class FlowGateway implements FlowWriter {
       const userAddress = sender ?? sdk.value.signer?.walletAccount.getSnapshot()?.address;
       if (!userAddress) return fail("no-wallet");
       const { encryptedValues, inputProof } = await sdk.value.encrypt({
-        values: amounts.map((value) => ({ value, type: "euint64" as const })),
+        values,
         contractAddress,
         userAddress,
       });
