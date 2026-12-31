@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://hushpot-zama.vercel.app">
+  <a href="https://hushpot-privacy.vercel.app">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/readme/logo-dark.png" />
       <img src=".github/readme/logo.png" alt="HushPot" width="300" />
@@ -14,12 +14,13 @@
 </p>
 
 <p align="center">
-  <a href="https://hushpot-zama.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live demo on Vercel" /></a>
-  <a href="https://hushpot-zama.vercel.app/docs"><img src="https://img.shields.io/badge/Docs-22_pages-2F5BE8?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Docs with 22 pages" /></a>
-  <a href="https://hushpot-zama.vercel.app/docs/agents/connect"><img src="https://img.shields.io/badge/MCP-One_URL_per_flow-2F5BE8?style=for-the-badge&logo=modelcontextprotocol&logoColor=white" alt="One MCP URL per flow" /></a>
+  <a href="https://hushpot-privacy.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live demo on Vercel" /></a>
+  <a href="https://hushpot-privacy.vercel.app/docs"><img src="https://img.shields.io/badge/Docs-23_pages-2F5BE8?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Docs with 23 pages" /></a>
+  <a href="https://hushpot-privacy.vercel.app/docs/agents/connect"><img src="https://img.shields.io/badge/MCP-One_URL_per_flow-2F5BE8?style=for-the-badge&logo=modelcontextprotocol&logoColor=white" alt="One MCP URL per flow" /></a>
   <a href="https://testnet.bscscan.com/address/0xbf3d52f50db15e30e3f17d9acc821211fef75b61"><img src="https://img.shields.io/badge/BNB_Chain-Testnet-F0B90B?style=for-the-badge&logo=bnbchain&logoColor=black" alt="BNB Chain testnet" /></a>
   <a href="https://docs.zama.org/protocol"><img src="https://img.shields.io/badge/Zama-FHEVM-FFD208?style=for-the-badge&logoColor=black" alt="Zama FHEVM" /></a>
   <a href="https://docs.privacypools.com"><img src="https://img.shields.io/badge/Privacy_Pools-v2-111214?style=for-the-badge" alt="Privacy Pools v2" /></a>
+  <a href="https://docs.near-intents.org"><img src="https://img.shields.io/badge/NEAR_Intents-Live_quotes-00EC97?style=for-the-badge&logo=near&logoColor=black" alt="NEAR Intents, live quotes" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
 </p>
 
@@ -29,7 +30,7 @@
   <a href="#architecture">Architecture</a> ·
   <a href="#evidence">Evidence</a> ·
   <a href="#setup">Setup</a> ·
-  <a href="https://hushpot-zama.vercel.app/docs">Docs</a>
+  <a href="https://hushpot-privacy.vercel.app/docs">Docs</a>
 </p>
 
 ---
@@ -38,12 +39,13 @@ HushPot lets an AI agent move stablecoins for you without learning how much. You
 
 > **The agent starts the run. The contract decides what it can do.**
 >
+> - **Money can come in from 31 chains** → more than 150 tokens become private USDC through NEAR Intents. The quote is live, the arrival is simulated today.
 > - **Nobody else can read your strategy before it runs** → wallets, steps, rules and schedule are sealed on chain.
 > - **It cannot redirect money** → a different recipient cancels the whole run.
 > - **It cannot overspend** → an amount above your private cap pays 0, and the agent is not told.
 > - **It cannot run twice** → every run needs a new approval from you.
 
-**Live demo: <https://hushpot-zama.vercel.app>** (connect a browser wallet, choose a [template](https://hushpot-zama.vercel.app/templates), then **Fill with test data**).
+**Live demo: <https://hushpot-privacy.vercel.app>** (connect a browser wallet, choose a [template](https://hushpot-privacy.vercel.app/templates), then **Fill with test data**).
 
 > **Testnet only. The contracts are not audited.** Test USDC has no value. Do not use real money.
 
@@ -52,7 +54,7 @@ HushPot lets an AI agent move stablecoins for you without learning how much. You
 ## See it in action
 
 <p align="center">
-  <a href="https://hushpot-zama.vercel.app"><img src=".github/readme/cover.webp" alt="The HushPot landing page" width="100%" /></a>
+  <a href="https://hushpot-privacy.vercel.app"><img src=".github/readme/cover.webp" alt="The HushPot landing page" width="100%" /></a>
 </p>
 
 <table>
@@ -63,11 +65,11 @@ HushPot lets an AI agent move stablecoins for you without learning how much. You
 
 Start from a private template, or drag Pay, Swap and Earn onto the canvas. Each step gets a locked wallet and an amount that you fix, or a cap that your agent fills in.
 
-[Templates](https://hushpot-zama.vercel.app/templates) · [Canvas](https://hushpot-zama.vercel.app/flows/new)
+[Templates](https://hushpot-privacy.vercel.app/templates) · [Canvas](https://hushpot-privacy.vercel.app/flows/new)
 
 </td>
 <td width="50%">
-  <a href="https://hushpot-zama.vercel.app/templates"><img src=".github/readme/compose.gif" alt="Opening a template, dragging a Swap step onto the canvas and filling it with test data" width="100%" /></a>
+  <a href="https://hushpot-privacy.vercel.app/templates"><img src=".github/readme/compose.gif" alt="Opening a template, dragging a Swap step onto the canvas and filling it with test data" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -77,11 +79,11 @@ Start from a private template, or drag Pay, Swap and Earn onto the canvas. Each 
 
 A real dry run against the contract on BSC testnet. You see every step, what is left in the pot, warnings, and the guardrails that will always apply. Nothing is published and no money moves.
 
-[Try it](https://hushpot-zama.vercel.app/flows/new) · [Guardrails](#rules-enforced-by-the-contract)
+[Try it](https://hushpot-privacy.vercel.app/flows/new) · [Guardrails](#rules-enforced-by-the-contract)
 
 </td>
 <td width="50%">
-  <a href="https://hushpot-zama.vercel.app/flows/new"><img src=".github/readme/simulate.gif" alt="A dry run with the transaction preview, the guardrails and the network fee" width="100%" /></a>
+  <a href="https://hushpot-privacy.vercel.app/flows/new"><img src=".github/readme/simulate.gif" alt="A dry run with the transaction preview, the guardrails and the network fee" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -95,7 +97,7 @@ Your browser seals the strategy and its amounts, then one wallet confirmation pu
 
 </td>
 <td width="50%">
-  <a href="https://hushpot-zama.vercel.app/flows/new"><img src=".github/readme/export.gif" alt="Exporting a flow until the MCP server ready window shows its URL and config" width="100%" /></a>
+  <a href="https://hushpot-privacy.vercel.app/flows/new"><img src=".github/readme/export.gif" alt="Exporting a flow until the MCP server ready window shows its URL and config" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -119,11 +121,11 @@ The agent previews the plan, enters the supplier's bill and sends the run throug
 
 The owner signs once to open the amounts. Here the salary was paid, and a bill of 81 above a cap of 80 was paid 0. Switch to Agent or Public to see what they can see.
 
-[Who can see what](#who-can-see-what) · [Privacy page](https://hushpot-zama.vercel.app/privacy)
+[Who can see what](#who-can-see-what) · [Privacy page](https://hushpot-privacy.vercel.app/privacy)
 
 </td>
 <td width="50%">
-  <a href="https://hushpot-zama.vercel.app/privacy"><img src=".github/readme/receipt.gif" alt="A receipt opened by the owner, then seen as the agent and as the public" width="100%" /></a>
+  <a href="https://hushpot-privacy.vercel.app/privacy"><img src=".github/readme/receipt.gif" alt="A receipt opened by the owner, then seen as the agent and as the public" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -150,13 +152,14 @@ Drop the Private Earn card on the canvas. It deposits USDT into Aave through Pri
 
 | Question | Where to see it |
 | --- | --- |
-| Does it work? | [Live demo](https://hushpot-zama.vercel.app), and a [run on BSC testnet](https://testnet.bscscan.com/tx/0x511de338e84fe418f4e062912527ff0b7d2589e39365f0fa3da1c5cacbed314e) that an AI agent started through MCP. |
+| Does it work? | [Live demo](https://hushpot-privacy.vercel.app), and a [run on BSC testnet](https://testnet.bscscan.com/tx/0x511de338e84fe418f4e062912527ff0b7d2589e39365f0fa3da1c5cacbed314e) that an AI agent started through MCP. |
 | Is confidentiality at the heart of it? | Limits, pot, requested amounts and payments are all encrypted `euint64` values, and the key to each strategy is an encrypted `euint256`. The contract compares and moves amounts without decrypting. See [Zama Integration](#zama-integration). |
+| Where is NEAR Intents used? | On the Bridge card of the canvas: more than 150 tokens on 31 chains become private USDC that pays the team. The quote is live, the arrival is simulated with test USDC, and turning it into cUSDC is a real transaction on BSC testnet. Confidential mode is built in, waits for a partner key and is not tested with one. See [NEAR Intents Integration](#near-intents-integration). |
 | Can others copy my strategy? | Not before it runs. The contract holds an encrypted copy and a fingerprint, and the key to it is a Zama ciphertext. See [How a strategy stays private](#how-a-strategy-stays-private). |
 | What is new? | An agent that can pay people but cannot read what they earn. A bill above the cap looks the same to the agent as one within it, so it cannot probe for your limit. |
 | Is it honest? | Every step names what is public. See [Who can see what](#who-can-see-what) and [What is real and what is not](#what-is-real-and-what-is-not). |
-| Is the code sound? | 28 contract tests, 35 tests of the business rules, and an agent journey of 12 checks. CI runs lint, types and a production build on every push. |
-| Can a new user understand it? | [22 pages of docs](https://hushpot-zama.vercel.app/docs) with clips, search and a raw Markdown version of every page. |
+| Is the code sound? | 28 contract tests, 33 tests of the business rules, and an agent journey of 12 checks. CI runs lint, types and a production build on every push. |
+| Can a new user understand it? | [23 pages of docs](https://hushpot-privacy.vercel.app/docs) with clips, search and a raw Markdown version of every page. |
 | Can I try the MCP server? | Publish a flow from a template and copy its URL. Every URL carries the key to one private strategy, so none is listed here. |
 
 ---
@@ -178,6 +181,7 @@ Agents can already pay. Doing it safely and privately is the hard part:
 - **Amounts are public**: anyone can read every salary on a block explorer.
 - **Strategies are public**: a payment rule stored in a contract shows everyone who you will pay, in which order and when.
 - **Agents see everything**: to send a payment, the agent and its AI provider learn the amount.
+- **Money sits on many chains**: before payday, somebody has to swap, bridge and convert it, in public and in several apps.
 - **A wallet is all or nothing**: an agent that holds a key can empty it, or be talked into paying a stranger by a fake invoice.
 - **Private tools do not compose**: private payments, swaps and yield live in separate apps, and none of them speaks to an agent.
 
@@ -188,6 +192,7 @@ Agents can already pay. Doing it safely and privately is the hard part:
 HushPot is an orchestration layer for private stablecoins:
 
 - **One canvas** for payments, swaps and deposits, with a pot that funds the whole flow.
+- **One way in** from 31 chains: Bridge takes more than 150 tokens through NEAR Intents and turns them into private USDC that pays the team. The quote is live, the arrival is simulated with test USDC.
 - **One private strategy** on chain: recipients, steps, rules and timing stay sealed until the first run, and amounts stay encrypted after it.
 - **One MCP URL** that turns the flow into tools for Claude Code, Cursor, OpenCode, Windsurf or any other MCP client.
 
@@ -206,6 +211,7 @@ HushPot is an orchestration layer for private stablecoins:
 
 ## Features
 
+- **Bring money in from 31 chains**: the Bridge card turns more than 150 tokens into private USDC through NEAR Intents. The quote is live, the arrival is simulated with test USDC, and turning it into cUSDC is a real transaction on BSC testnet.
 - **Private strategies**: sealed in the browser, checked by the contract, and opened only by your wallet or your MCP URL.
 - **Visual canvas**: drag steps in, reorder them, and see what is missing before you publish.
 - **Private templates**: team pay, salary run, contractor invoices, treasury split, gas reserve and idle cash.
@@ -216,6 +222,7 @@ HushPot is an orchestration layer for private stablecoins:
 - **Private receipts**: the owner and an optional accountant can open amounts, and save them as a PDF made in the browser. Agent and public views show what others see.
 - **Batched swap and yield**: runs from different owners share a batch, so the pool only sees a total.
 - **Private Earn**: a canvas card for Aave yield through Privacy Pools v2, signed by the owner only.
+- **Guided tour**: **Take the tour** walks a new user from the Profile page to the receipt.
 - **Profile**: your wallet, a free test USDC faucet, and your public and private balances.
 - **Light and dark mode**, phone layout and keyboard control.
 
@@ -230,6 +237,7 @@ HushPot is an orchestration layer for private stablecoins:
 | **Encryption in the browser** | `@zama-fhe/sdk` 3.10 |
 | **Agent interface** | `@modelcontextprotocol/server` 2.6 over HTTP, and a local signer over stdio |
 | **Private yield** | `@0xbow/privacy-pools-v2-sdk` 1.1 |
+| **Cross-chain quotes** | NEAR Intents 1Click API |
 | **Chain access** | viem |
 | **Network** | BSC testnet (97), and a local copy of BNB mainnet (56) for Private Earn |
 
@@ -280,6 +288,30 @@ Code: [`privacy-pools-earn.ts`](packages/infrastructure/src/private-earn/privacy
 
 ---
 
+## NEAR Intents Integration
+
+**More than 150 tokens on 31 chains can become private USDC that pays the team.** The Bridge card takes a token on another chain, gets a quote for USDC on BNB Chain from the [NEAR Intents](https://docs.near-intents.org) 1Click API, and turns the result into private USDC (cUSDC) for a pot. On the canvas, a line marked "Fills the pot" joins the card to the agent trigger. It is not a step of the flow: the owner signs, and the agent has no access.
+
+| Step | What happens | Status |
+| --- | --- | --- |
+| Choose a token | More than 150 tokens on 31 chains, from the NEAR Intents list | Live |
+| Quote | The HushPot server asks NEAR Intents with `dry: true`, so nothing is reserved | Live, as a standard quote |
+| Deposit and swap | The token would leave the other chain and be swapped to USDC | Simulated. Nothing is sent |
+| Arrive | The quoted amount is minted as test USDC to the owner's wallet | Simulated, with a real mint on BSC testnet |
+| Make it private | The test USDC becomes cUSDC with Zama, signed by the owner | Real on BSC testnet. The balance can fund a pot |
+
+Live quotes from 31 December 2026: 1 SOL gives 60.50 USDC in about 23 seconds, 0.05 ETH on Ethereum gives 81.45 USDC in about 48 seconds, 100 USDC on Base gives 99.96 USDC in about 38 seconds, and 0.002 BTC gives 101.52 USDC in about 13 minutes.
+
+**Why the arrival is simulated.** NEAR Intents works only on mainnets, and Zama's private USDC exists only on BSC testnet. The two halves cannot be joined for real today. No money has crossed chains.
+
+**Confidential mode is built in, but not active.** NEAR gives [confidential quotes](https://docs.near-intents.org/integration/distribution-channels/1click-api/quickstart/confidential-swaps) only to invited partners with a key, and we have none yet. With the server setting `NEAR_INTENTS_API_KEY`, the same card asks for `confidentiality: "basic"`. If that is refused, it shows no quote, never a standard one in its place. This has been tested only against a stand-in for the API, not with a real key.
+
+**Public**: the deposit on the other chain, the arrival on BNB Chain, and the amount that is made private. A standard swap is also listed on the NEAR Intents explorer. Confidential mode would keep only the swap private. **Private**: the balance and every payment after that. **Seen by the HushPot server and NEAR Intents**: the token, chain and amount of every quote, but not the owner's wallet.
+
+Code: [`one-click.ts`](packages/infrastructure/src/private-bridge/one-click.ts), [`quote-desk.ts`](packages/infrastructure/src/private-bridge/quote-desk.ts), [`token-catalog.ts`](packages/infrastructure/src/private-bridge/token-catalog.ts), [`near-quotes.ts`](packages/infrastructure/src/private-bridge/near-quotes.ts), [`bridge-store.ts`](apps/web/src/shared/stores/bridge-store.ts).
+
+---
+
 ## Architecture
 
 ### System Overview
@@ -299,6 +331,8 @@ flowchart LR
   Z[Zama coprocessor and key service] --- H
   O -->|signature opens amounts| Z
 ```
+
+Private Earn and Bridge are not in this picture. They are separate cards that the owner signs, outside the flow and the MCP server. Bridge asks for its quotes through the HushPot server, and adds to the owner's private balance, which can then fill a pot.
 
 ### One Run, End to End
 
@@ -334,7 +368,7 @@ Dependencies point inward only.
 | --- | --- | --- |
 | Domain | [`packages/domain`](packages/domain) | Flows, runs, money and visibility rules. No dependencies |
 | Application | [`packages/application`](packages/application) | Use cases and the ports they need |
-| Infrastructure | [`packages/infrastructure`](packages/infrastructure) | Chain, wallet, Zama, Privacy Pools and MCP adapters |
+| Infrastructure | [`packages/infrastructure`](packages/infrastructure) | Chain, wallet, Zama, Privacy Pools, NEAR Intents and MCP adapters |
 | Presentation | [`apps/web`](apps/web) | Pages, canvas, MCP route and wiring |
 | Contracts | [`packages/contracts`](packages/contracts) | Solidity contracts, tests and deployment |
 | Signer | [`packages/agent-signer`](packages/agent-signer) | The local MCP server that holds the agent wallet |
@@ -349,7 +383,7 @@ Dependencies point inward only.
 Get test USDC → Make it private → Pick a template → Simulate → Export MCP → Approve each run → Open the receipt
 ```
 
-1. **Fund**: open your profile, get test USDC and make it private.
+1. **Fund**: open your profile, get test USDC and make it private. Or bring a token in from another chain with Bridge.
 2. **Compose**: lock a wallet for each step, then set an amount or a cap.
 3. **Export**: publish the flow and fill its pot. The MCP URL appears.
 4. **Approve**: one approval covers one run.
@@ -431,7 +465,7 @@ Open http://localhost:3000. No settings are needed: the app uses the contracts o
    ```json
    {
      "mcpServers": {
-       "hushpot-flow-2": { "type": "http", "url": "https://hushpot-zama.vercel.app/api/mcp/2/<key>" },
+       "hushpot-flow-2": { "type": "http", "url": "https://hushpot-privacy.vercel.app/api/mcp/2/<key>" },
        "hushpot-signer": { "command": "node", "args": ["<path to repo>/packages/agent-signer/bin/hushpot-signer.mjs"] }
      }
    }
@@ -449,7 +483,11 @@ Privacy Pools has no BSC testnet, so this runs on a local copy of BNB mainnet:
 pnpm mainnet:simulate
 ```
 
-Then add the **Private Earn** card on the [canvas](https://hushpot-zama.vercel.app/flows/new). Real here: the deployed Privacy Pools and Aave contracts, the proofs, and the ceremony circuit files, checked against their published hashes. Simulated: the USDT, the deposit review, the relayer and the passing of time. The test wallet lives in your browser. Never send it real money.
+Then add the **Private Earn** card on the [canvas](https://hushpot-privacy.vercel.app/flows/new). Real here: the deployed Privacy Pools and Aave contracts, the proofs, and the ceremony circuit files, checked against their published hashes. Simulated: the USDT, the deposit review, the relayer and the passing of time. The test wallet lives in your browser. Never send it real money.
+
+### Bridge
+
+Nothing to set up. Add the **Bridge** card on the [canvas](https://hushpot-privacy.vercel.app/flows/new), choose a token and an amount, then **Get a live quote**. **Bring it in as cUSDC** needs your wallet on BSC testnet with a little test BNB.
 
 ### Commands
 
@@ -459,6 +497,7 @@ Then add the **Private Earn** card on the [canvas](https://hushpot-zama.vercel.a
 | `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | Checks and production build. `pnpm test` needs Foundry |
 | `pnpm mainnet:simulate` | Local copy of BNB mainnet for Private Earn |
 | `pnpm --filter @hushpot/infrastructure test:private-earn` | Deposit, review, yield and withdrawal against that copy |
+| `pnpm --filter @hushpot/infrastructure test:private-bridge` | The live token list, live standard quotes, and the confidential mode against a stand-in for the API |
 | `pnpm --filter @hushpot/contracts testnet:check` | Dry run of the deployment. Sends nothing |
 | `pnpm --filter @hushpot/infrastructure testnet:deploy` | Deploys from your browser wallet, without a private key in a file |
 
@@ -473,6 +512,7 @@ All are optional.
 | `NEXT_PUBLIC_HUSHPOT_DEPLOYMENT` | JSON with other contract addresses, for example of a local node |
 | `NEXT_PUBLIC_SIMULATED_MAINNET_RPC` | Address of the simulated mainnet. Default `http://127.0.0.1:8556` |
 | `BNB_ARCHIVE_RPC`, `BNB_FORK_BLOCK` | Archive node and block that `pnpm mainnet:simulate` copies |
+| `NEAR_INTENTS_API_KEY` | Partner key for NEAR Intents. Read only by the server. Switches Bridge to confidential quotes |
 
 ### CI/CD
 
@@ -507,6 +547,7 @@ The first three rows used the first version of the contract, which encrypted amo
 | 31 December 2026, 03:21 | Claude Code runs flow 2 through MCP and the local signer | [`0x83998a50…a8812`](https://testnet.bscscan.com/tx/0x83998a50fbfe4cc6f36b32992d422649f6158487e809a9b000a341456a0a8812) |
 | 31 December 2026, 08:25 | HushPot contract with private strategies deployed | [`0xe4674580…4ea14d7f`](https://testnet.bscscan.com/tx/0xe46745800d8c3329f6cd731515a3f014082148b2ff4b465829f718438ea14d7f) |
 | 31 December 2026, 08:39 | A sealed strategy is published and its pot filled, in one MetaMask confirmation | [`0xbaf9b6fd…fe3b1`](https://testnet.bscscan.com/tx/0xbaf9b6fdfd64ae83371d433b4bc49874a771a867eab63ba8a94ff9a8210fe3b1) |
+| 31 December 2026, 08:43 | The owner approves one run | [`0x67df2354…e4a2a`](https://testnet.bscscan.com/tx/0x67df23545624f868490a9b9d9db00d852a76c14b9879dd9760e3e0a4e41a4e2a) |
 | 31 December 2026, 08:44 | The agent runs that strategy through MCP and the local signer | [`0x511de338…d314e`](https://testnet.bscscan.com/tx/0x511de338e84fe418f4e062912527ff0b7d2589e39365f0fa3da1c5cacbed314e) |
 
 The published transaction names no recipient and no agent wallet. Before the approval, and for a swapped recipient or a second run, the agent was refused. The receipt showed both payments in full.
@@ -541,6 +582,8 @@ Each one has a test in [`HushPot.t.sol`](packages/contracts/test/HushPot.t.sol) 
 | Swap | PancakeSwap V2 test pool. Tested on a local chain, not yet run by an agent on testnet |
 | Earn inside a flow | Test vault with simulated yield |
 | Private Earn | Real contracts and proofs on a local copy of BNB mainnet. No mainnet deposit yet |
+| Bridge | Live standard quote from NEAR Intents. The arrival is simulated with test USDC, which then really becomes cUSDC on BSC testnet. No money has crossed chains |
+| Confidential mode of Bridge | Built, but switched off until NEAR gives us partner access. Not tested with a real key |
 | Privacy | Strategies are sealed until their first run, and amounts stay encrypted. Wallets and timing of a run are public, so HushPot is private, not anonymous |
 
 ---
@@ -550,7 +593,8 @@ Each one has a test in [`HushPot.t.sol`](packages/contracts/test/HushPot.t.sol) 
 Not built yet:
 
 - Private Earn on BNB mainnet, with the owner's own wallet.
-- A bridge step through NEAR Intents.
+- Confidential quotes in Bridge, as soon as we have a NEAR Intents partner key.
+- A real arrival from another chain through NEAR Intents, once private USDC and HushPot run on BNB mainnet.
 - Source code verified on BscScan, and an audit.
 - An automatic keeper that settles Swap and Earn batches.
 
@@ -566,10 +610,14 @@ Not built yet:
 - [x] A run started by a real AI client on BSC testnet
 - [x] Receipts for owner, accountant, agent and public
 - [x] Private Earn with the Privacy Pools v2 SDK on a simulated mainnet
+- [x] Bridge card with live quotes from NEAR Intents and a simulated arrival as cUSDC
+- [x] Guided tour from the Profile page to the receipt
 - [x] Live demo on Vercel
 - [x] Docs with clips, search and raw Markdown
 - [ ] Demo video
 - [ ] Private Earn on BNB mainnet
+- [ ] Confidential quotes in Bridge, with a NEAR Intents partner key
+- [ ] Real arrivals from other chains on BNB mainnet
 
 ---
 
@@ -579,12 +627,12 @@ Not built yet:
 | --- | --- |
 | **Event** | [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) |
 | **Idea** | Private stablecoin orchestration strategies for AI agents |
-| **Built on** | Zama FHEVM and ERC-7984, Privacy Pools v2, Model Context Protocol |
+| **Built on** | Zama FHEVM and ERC-7984, Privacy Pools v2, NEAR Intents, Model Context Protocol |
 | **Network** | BSC testnet, and a local copy of BNB mainnet for Private Earn |
-| **Live demo** | <https://hushpot-zama.vercel.app> |
+| **Live demo** | <https://hushpot-privacy.vercel.app> |
 
 ---
 
 ## License
 
-The Solidity contracts are marked MIT in their headers. The Privacy Pools SDK depends on `snarkjs` and `circomlibjs`, which are GPL-3.0.
+The Solidity contracts are marked MIT in their headers. The Privacy Pools SDK depends on `snarkjs` and `circomlibjs`, which are GPL-3.0. The token and chain logos of the Bridge card come from [web3icons](https://github.com/0xa3k5/web3icons), marked MIT. The logos are trademarks of their owners.
