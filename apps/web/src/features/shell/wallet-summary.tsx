@@ -8,17 +8,21 @@ import { TokenLogo } from "@/shared/brand/token-logo";
 import { WalletAvatar } from "@/shared/brand/wallet-avatar";
 import { useReveal } from "@/shared/lib/use-reveal";
 import { useWalletStore } from "@/shared/stores/wallet-store";
+import { Button } from "@/shared/ui/button";
 import { SealedAmount } from "@/shared/ui/sealed-amount";
 
-export function WalletSummary() {
+function ConnectedWallet() {
   const account = useWalletStore((state) => state.account);
+  const openBalance = useWalletStore((state) => state.openBalance);
   const balances = useWalletStore((state) => state.balances);
   const loadBalances = useWalletStore((state) => state.loadBalances);
-  const [revealed, setRevealed] = useReveal();
+  const { revealed, opening, reveal } = useReveal(openBalance);
 
   useEffect(() => {
     void loadBalances();
-  }, [loadBalances]);
+  }, [loadBalances, account]);
+
+  if (!account) return null;
 
   return (
     <div className="flex items-center gap-2">
@@ -32,7 +36,8 @@ export function WalletSummary() {
         <SealedAmount value={revealed ? (balances?.privateUsdc ?? null) : null} seed={account} />
         <button
           type="button"
-          onClick={() => setRevealed((current) => !current)}
+          onClick={() => void reveal(!revealed)}
+          disabled={opening}
           aria-pressed={revealed}
           aria-label={revealed ? "Hide balance" : "Reveal balance"}
           className="grid size-8 place-items-center rounded-full text-slate transition-colors hover:bg-mist hover:text-ink"
@@ -46,4 +51,19 @@ export function WalletSummary() {
       </div>
     </div>
   );
+}
+
+function ConnectButton() {
+  const connect = useWalletStore((state) => state.connect);
+  return (
+    <Button size="sm" className="h-10!" onClick={() => void connect()}>
+      Connect
+    </Button>
+  );
+}
+
+export function WalletSummary() {
+  const status = useWalletStore((state) => state.status);
+  if (status === "ready") return <ConnectedWallet />;
+  return status === "disconnected" ? <ConnectButton /> : null;
 }

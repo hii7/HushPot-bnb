@@ -1,49 +1,62 @@
 import {
-  makeApproveNextRun,
-  makeClaimTestFunds,
-  makeFundFlow,
-  makeMakePrivate,
   makePublishFlow,
-  makeRevokeFlow,
+  makeRehearseFlow,
   makeRunFlow,
-  makeWithdrawPot,
-  type BalanceReader,
+  type AmountOpener,
+  type FeeReader,
   type FlowReader,
+  type FundsReader,
   type RunReader,
+  type WalletConnector,
 } from "@hushpot/application";
 import {
-  createPreviewSeed,
-  fixedLatency,
-  MemoryBalances,
-  MemoryDatabase,
-  MemoryFlows,
-  MemoryRuns,
+  BrowserWallet,
+  ChainFlows,
+  ChainFunds,
+  createReader,
+  FlowGateway,
+  LocalNames,
+  resolveDeployment,
   systemClock,
+  Transactions,
+  ZamaClient,
+  type Deployment,
 } from "@hushpot/infrastructure";
 
-const PREVIEW_LATENCY_MS = 220;
+type InjectedProvider = ConstructorParameters<typeof BrowserWallet>[1];
 
-function createContainer() {
-  const clock = systemClock;
-  const latency = fixedLatency(PREVIEW_LATENCY_MS);
-  const database = new MemoryDatabase(createPreviewSeed(clock.now()), window.sessionStorage);
-  const flows = new MemoryFlows(database, latency);
-  const runs = new MemoryRuns(database, latency, clock);
-  const balances = new MemoryBalances(database, latency);
+const deployment = resolveDeployment(process.env.NEXT_PUBLIC_HUSHPOT_DEPLOYMENT);
+
+export const NETWORK = { isLive: deployment !== null, explorer: deployment?.explorer ?? null };
+
+function createContainer(target: Deployment) {
+  const reader = createReader(target);
+  const browser = new BrowserWallet(target, (window as { ethereum?: InjectedProvider }).ethereum);
+  const zama = new ZamaClient(target, reader, browser);
+  const transactions = new Transactions(reader, browser);
+  const names = new LocalNames(window.localStorage, `${target.chainId}.${target.hushPot}`);
+  const chainFlows = new ChainFlows(target, reader, names, zama);
+  const chainFunds = new ChainFunds(target, reader, zama, transactions);
+  const gateway = new FlowGateway(target, reader, zama, transactions);
 
   return {
-    clock,
-    flows: flows as FlowReader,
-    runs: runs as RunReader,
-    balances: balances as BalanceReader,
-    publishFlow: makePublishFlow({ flows, balances, clock }),
-    fundFlow: makeFundFlow({ flows, balances }),
-    withdrawPot: makeWithdrawPot({ flows, balances }),
-    approveNextRun: makeApproveNextRun({ flows }),
-    revokeFlow: makeRevokeFlow({ flows }),
-    runFlow: makeRunFlow({ flows, runs, clock }),
-    claimTestFunds: makeClaimTestFunds({ balances }),
-    makePrivate: makeMakePrivate({ balances }),
+    clock: systemClock,
+    wallet: browser as WalletConnector,
+    flows: chainFlows as FlowReader,
+    runs: chainFlows as RunReader,
+    amounts: chainFlows as AmountOpener,
+    funds: chainFunds as FundsReader,
+    fees: chainFunds as FeeReader,
+    mint: chainFunds.mint.bind(chainFunds),
+    makePrivate: chainFunds.makePrivate.bind(chainFunds),
+    publishFlow: makePublishFlow({ flows: gateway, names, clock: systemClock }),
+    rehearseFlow: makeRehearseFlow({ flows: gateway, clock: systemClock }),
+    runFlow: makeRunFlow({ flows: gateway, clock: systemClock }),
+    fundFlow: gateway.fund.bind(gateway),
+    withdrawPot: gateway.withdraw.bind(gateway),
+    approveNextRun: gateway.approve.bind(gateway),
+    revokeFlow: gateway.revoke.bind(gateway),
+    settleRun: gateway.settle.bind(gateway),
   };
 }
 
@@ -52,6 +65,7 @@ export type Container = ReturnType<typeof createContainer>;
 let container: Container | undefined;
 
 export function getContainer(): Container {
-  container ??= createContainer();
+  if (!deployment) throw new Error("HushPot has no contract address for this network");
+  container ??= createContainer(deployment);
   return container;
 }

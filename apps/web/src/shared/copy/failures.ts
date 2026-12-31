@@ -1,8 +1,36 @@
-import type { FlowFailure, FundFailure, RunFailure } from "@hushpot/application";
+import type { FlowFailure, FundFailure, PublishFailure, RunFailure, WalletFailure } from "@hushpot/application";
 
 export type FailureCopy = { title: string; nextStep: string };
 
+export const WALLET_FAILURES: Record<WalletFailure, FailureCopy> = {
+  "no-wallet": {
+    title: "No wallet is connected",
+    nextStep: "Connect your browser wallet, then try again.",
+  },
+  rejected: {
+    title: "You closed the request in your wallet",
+    nextStep: "Nothing was sent. Try again when you are ready to confirm it.",
+  },
+  "wrong-network": {
+    title: "Your wallet is on another network",
+    nextStep: "Switch it to BSC testnet, then try again.",
+  },
+  "no-gas": {
+    title: "Your wallet has no test BNB for the fee",
+    nextStep: "Get free test BNB from the BNB Chain faucet, then try again.",
+  },
+  unavailable: {
+    title: "The network did not answer in time",
+    nextStep: "Your money has not been lost. Check your wallet activity, then try again in a minute.",
+  },
+};
+
 export const FLOW_FAILURES: Record<FlowFailure, FailureCopy> = {
+  ...WALLET_FAILURES,
+  "not-owner": {
+    title: "This wallet does not control the flow",
+    nextStep: "Switch to the wallet that published it, then try again.",
+  },
   "not-found": {
     title: "We could not find this flow",
     nextStep: "Go back to your flows and open it again.",
@@ -43,5 +71,13 @@ export const RUN_FAILURES: Record<RunFailure, FailureCopy> = {
   "missing-amount": {
     title: "An amount is missing",
     nextStep: "No money moved. Enter an amount for every step that asks for one, then run it again.",
+  },
+};
+
+export const PUBLISH_FAILURES: Record<PublishFailure, FailureCopy> = {
+  ...FLOW_FAILURES,
+  "invalid-draft": {
+    title: "Something in this flow still needs fixing",
+    nextStep: "Nothing was published. Go back to the canvas and fix what is marked.",
   },
 };

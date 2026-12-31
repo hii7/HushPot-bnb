@@ -4,6 +4,7 @@ import { NoticeRegion } from "@/features/shell/notice-region";
 import { BottomNavigation, TopNavigation } from "@/features/shell/product-navigation";
 import { WalletSummary } from "@/features/shell/wallet-summary";
 import { Logo } from "@/shared/ui/logo";
+import { WalletSession } from "@/shared/wallet/wallet-session";
 import { ThemeSwitch } from "@/shared/ui/theme-switch";
 
 export default function ProductLayout({ children }: { children: React.ReactNode }) {
@@ -30,6 +31,7 @@ export default function ProductLayout({ children }: { children: React.ReactNode 
         <BottomNavigation />
       </Suspense>
       <NoticeRegion />
+      <WalletSession />
     </>
   );
 }
