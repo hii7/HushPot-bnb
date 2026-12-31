@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence } from "motion/react";
+import { useEffect } from "react";
 import { useReveal } from "@/shared/lib/use-reveal";
 import { useWalletStore } from "@/shared/stores/wallet-store";
 import { AmountFlight } from "./amount-flight";
@@ -12,8 +13,14 @@ import { useAmountFlight } from "./use-amount-flight";
 
 export function FundsDesk() {
   const account = useWalletStore((state) => state.account);
-  const [revealed, setRevealed] = useReveal();
+  const openBalance = useWalletStore((state) => state.openBalance);
+  const loadBalances = useWalletStore((state) => state.loadBalances);
+  const { revealed, opening, reveal } = useReveal(openBalance);
   const { stage, origin, destination, flight, arrivals, launch, land } = useAmountFlight();
+
+  useEffect(() => {
+    void loadBalances();
+  }, [loadBalances]);
 
   return (
     <div ref={stage} className="relative grid gap-8 xl:grid-cols-[minmax(0,1fr)_23rem_minmax(0,1fr)] xl:gap-7">
@@ -26,14 +33,15 @@ export function FundsDesk() {
         <h2 id="make-private" className="mb-5 flex items-center text-lg xl:mb-28 xl:h-11 xl:justify-center">
           From public to private
         </h2>
-        <MakePrivateForm onStart={() => setRevealed(false)} onConverted={launch} />
+        <MakePrivateForm onStart={() => void reveal(false)} onConverted={launch} />
       </section>
       <PrivateBalance
         figureRef={destination}
         seed={`${account}-${arrivals}`}
         revealed={revealed}
+        opening={opening}
         receiving={flight !== null}
-        onToggle={() => setRevealed((current) => !current)}
+        onToggle={() => void reveal(!revealed)}
       />
       <AnimatePresence>
         {flight && (

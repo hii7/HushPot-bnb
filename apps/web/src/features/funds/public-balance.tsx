@@ -23,7 +23,7 @@ export function PublicBalance({ figureRef }: { figureRef: Ref<HTMLSpanElement> }
         </span>
       </BalanceHeading>
       <div>
-        <BalanceFigure ref={figureRef} loaded={amount !== null} value={amount} seed={account} token="USDC" />
+        <BalanceFigure ref={figureRef} loaded={amount !== null} value={amount} seed={account ?? "public"} token="USDC" />
         <p className="text-sm text-slate">Anyone can read this on a block explorer.</p>
       </div>
       <Faucet />

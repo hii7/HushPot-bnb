@@ -3,6 +3,7 @@
 import { formatAmount } from "@hushpot/domain";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useState, type FormEvent } from "react";
+import { FUND_FAILURES } from "@/shared/copy/failures";
 import { useNoticeStore } from "@/shared/stores/notice-store";
 import { useWalletStore } from "@/shared/stores/wallet-store";
 import { Button } from "@/shared/ui/button";
@@ -41,12 +42,9 @@ export function MakePrivateForm({ onStart, onConverted }: MakePrivateFormProps) 
 
     setEncrypting(true);
     onStart();
-    const converted = await makePrivate(review.amount);
+    const result = await makePrivate(review.amount);
     setEncrypting(false);
-    if (!converted) {
-      notify("Your balance changed. Check the amount and try again.", "stop");
-      return;
-    }
+    if (!result.ok) return notify(FUND_FAILURES[result.error].title, "stop");
     changeInput("");
     onConverted(review.amount);
     notify(`${formatAmount(review.amount, "USDC")} USDC is now private`);
@@ -86,7 +84,7 @@ export function MakePrivateForm({ onStart, onConverted }: MakePrivateFormProps) 
         The amount you convert here is public. Convert more than one payroll adds up to, or people can guess the total.
       </p>
       <Button type="submit" size="lg" className="mt-auto" busy={encrypting} disabled={available === null || encrypting}>
-        {encrypting ? "Encrypting" : "Make private"}
+        {encrypting ? "Confirm in your wallet" : "Make private"}
       </Button>
     </form>
   );

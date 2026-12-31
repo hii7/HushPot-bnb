@@ -12,11 +12,12 @@ type PrivateBalanceProps = {
   figureRef: Ref<HTMLSpanElement>;
   seed: string;
   revealed: boolean;
+  opening: boolean;
   receiving: boolean;
   onToggle: () => void;
 };
 
-export function PrivateBalance({ figureRef, seed, revealed, receiving, onToggle }: PrivateBalanceProps) {
+export function PrivateBalance({ figureRef, seed, revealed, opening, receiving, onToggle }: PrivateBalanceProps) {
   const balances = useWalletStore((state) => state.balances);
 
   return (
@@ -49,12 +50,13 @@ export function PrivateBalance({ figureRef, seed, revealed, receiving, onToggle 
         </p>
         <Button
           disabled={balances === null}
+          busy={opening}
           icon={revealed ? <EyeSlashIcon size={16} /> : <EyeIcon size={16} />}
           onClick={onToggle}
           variant="secondary"
           className="justify-self-start"
         >
-          {revealed ? "Hide balance" : "Reveal balance"}
+          {opening ? "Sign in your wallet" : revealed ? "Hide balance" : "Reveal balance"}
         </Button>
       </div>
     </section>

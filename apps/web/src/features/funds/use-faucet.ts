@@ -1,10 +1,9 @@
 "use client";
 
-import { FAUCET_AMOUNT } from "@hushpot/application";
 import { formatAmount } from "@hushpot/domain";
 import { useState } from "react";
 import { useNoticeStore } from "@/shared/stores/notice-store";
-import { useWalletStore } from "@/shared/stores/wallet-store";
+import { FAUCET_AMOUNT, reportFailure, useWalletStore } from "@/shared/stores/wallet-store";
 
 const FAUCET_LABEL = `${formatAmount(FAUCET_AMOUNT, "USDC", 0)} test USDC`;
 
@@ -17,8 +16,9 @@ export function useFaucet() {
 
   async function claim() {
     setClaiming(true);
-    await claimTestFunds();
+    const result = await claimTestFunds();
     setClaiming(false);
+    if (!result.ok) return reportFailure(result.error);
     setClaims((count) => count + 1);
     notify(`${FAUCET_LABEL} added`);
   }
@@ -28,6 +28,6 @@ export function useFaucet() {
     claims,
     claiming,
     disabled: !loaded || claiming,
-    label: claiming ? "Getting test USDC" : `Get ${FAUCET_LABEL}`,
+    label: claiming ? "Confirm in your wallet" : `Get ${FAUCET_LABEL}`,
   };
 }

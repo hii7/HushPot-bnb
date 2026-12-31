@@ -4,6 +4,8 @@ import { NetworkChip } from "@/shared/brand/network-chip";
 import { NextStep } from "@/features/funds/next-step";
 import { PageHeader } from "@/shared/ui/page-header";
 import { ProductPage } from "@/shared/ui/product-page";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { WalletGate } from "@/shared/wallet/wallet-gate";
 
 export const metadata: Metadata = { title: "Funds" };
 
@@ -15,7 +17,9 @@ export default function FundsPage() {
         description="Get test money, then make it private. Test USDC has no value and cannot be cashed out."
         actions={<NetworkChip className="lg:hidden" />}
       />
-      <FundsDesk />
+      <WalletGate fallback={<Skeleton className="h-[30rem]" />}>
+        <FundsDesk />
+      </WalletGate>
       <NextStep />
     </ProductPage>
   );

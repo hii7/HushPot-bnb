@@ -4,7 +4,7 @@ import { StepLogo } from "@/shared/brand/brand-logo";
 import { STEP_BRANDS } from "@/shared/brand/brands";
 import { ButtonLink } from "@/shared/ui/button";
 
-const KINDS = Object.keys(STEP_TRAITS) as StepKind[];
+const KINDS: readonly StepKind[] = ["pay", "swap", "yield"];
 
 export function NextStep() {
   return (
