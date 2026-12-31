@@ -33,6 +33,7 @@ export const FOOTER_COLUMNS: readonly { title: string; links: readonly LandingLi
       { href: "https://docs.zama.org/protocol", label: "Zama" },
       { href: "https://www.bnbchain.org", label: "BNB Chain" },
       { href: "https://docs.privacypools.com", label: "Privacy Pools" },
+      { href: "https://docs.near-intents.org", label: "NEAR Intents" },
     ],
   },
 ];

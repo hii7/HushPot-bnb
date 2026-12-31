@@ -4,7 +4,7 @@ import { AGENT_BRANDS, BRANDS, type BrandName } from "@/shared/brand/brands";
 type Row = { label: string; brands: readonly BrandName[] };
 
 const ROWS: readonly Row[] = [
-  { label: "Built with", brands: ["zama", "bnb", "privacy-pools", "usdc", "pancakeswap"] },
+  { label: "Built with", brands: ["zama", "bnb", "privacy-pools", "near", "usdc", "pancakeswap"] },
   { label: "Works with", brands: ["mcp", ...AGENT_BRANDS] },
 ];
 

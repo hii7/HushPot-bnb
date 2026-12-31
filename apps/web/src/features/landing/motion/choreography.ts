@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { arrivalsScene } from "./arrivals-scene";
 import { canvasScene } from "./canvas-scene";
 import { checksScene } from "./checks-scene";
 import { closingScene } from "./closing-scene";
@@ -17,6 +18,7 @@ import { trackWires } from "./wires";
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const SCENES: Record<string, Scene> = {
+  arrivals: arrivalsScene,
   hero: heroScene,
   stack: stackScene,
   canvas: canvasScene,

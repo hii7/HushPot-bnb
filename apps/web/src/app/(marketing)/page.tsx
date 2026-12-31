@@ -1,3 +1,4 @@
+import { Arrivals } from "@/features/landing/arrivals";
 import { CanvasPreview } from "@/features/landing/canvas-preview";
 import { Closing } from "@/features/landing/closing";
 import { ContractChecks } from "@/features/landing/contract-checks";
@@ -20,6 +21,7 @@ export default function LandingPage() {
         <CanvasPreview />
         <ContractChecks />
         <ViewerOrbits />
+        <Arrivals />
         <StepCarousel />
         <Guarantees />
         <Closing />
