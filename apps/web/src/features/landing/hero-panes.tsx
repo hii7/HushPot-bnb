@@ -1,4 +1,4 @@
-import { previewAccounts } from "@/composition/preview-accounts";
+import { ILLUSTRATION_WALLETS } from "@/shared/brand/illustration-wallets";
 import { BrandLogo } from "@/shared/brand/brand-logo";
 import { WalletAvatar } from "@/shared/brand/wallet-avatar";
 import { SealedAmount } from "@/shared/ui/sealed-amount";
@@ -6,16 +6,16 @@ import { GlassPane } from "./glass-pane";
 import { HeroWires } from "./hero-wires";
 
 const TEAM = [
-  { name: "Budi", wallet: previewAccounts.budi },
-  { name: "Sari", wallet: previewAccounts.sari },
-  { name: "Joko", wallet: previewAccounts.joko },
+  { name: "Budi", wallet: ILLUSTRATION_WALLETS.budi },
+  { name: "Sari", wallet: ILLUSTRATION_WALLETS.sari },
+  { name: "Joko", wallet: ILLUSTRATION_WALLETS.joko },
 ] as const;
 
 function SalaryCard() {
   return (
     <div className="grid gap-4">
       <span className="flex items-center gap-2.5 text-sm">
-        <WalletAvatar address={previewAccounts.sari} name="Sari" size={34} />
+        <WalletAvatar address={ILLUSTRATION_WALLETS.sari} name="Sari" size={34} />
         Sari’s salary
       </span>
       <SealedAmount value={null} seed="sari" onNavy className="text-xl" />

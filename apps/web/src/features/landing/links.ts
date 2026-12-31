@@ -20,7 +20,7 @@ export const FOOTER_COLUMNS: readonly { title: string; links: readonly LandingLi
     title: "Learn",
     links: [
       { href: "/privacy", label: "Public vs private" },
-      { href: "/flows/1", label: "Sample flow" },
+      { href: "/flows/new", label: "Compose a flow" },
       { href: "https://modelcontextprotocol.io", label: "What is MCP?" },
     ],
   },

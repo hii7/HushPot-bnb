@@ -57,7 +57,7 @@ export function StepCarousel() {
   return (
     <section id="steps" data-scene="steps" className="overflow-hidden pt-24 lg:pt-36" aria-label="Steps">
       <SectionHeading title="Build the flow step by step" className="px-5">
-        Join payments, swaps, deposits and bridges on one canvas, then connect the agent that runs them.
+        Join payments, swaps and deposits on one canvas, then connect the agent that runs them.
       </SectionHeading>
       <ul data-part="deck" aria-live="polite" className="relative mt-12 h-[27rem]">
         {STEP_CARDS.map((card, index) => (

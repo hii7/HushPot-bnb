@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
-import { previewAccounts } from "@/composition/preview-accounts";
+import { ILLUSTRATION_WALLETS } from "@/shared/brand/illustration-wallets";
 import { BrandLogo, StepLogo } from "@/shared/brand/brand-logo";
 import { NavyBackdrop } from "@/shared/brand/navy-backdrop";
 import { WalletAvatar } from "@/shared/brand/wallet-avatar";
@@ -19,7 +19,7 @@ const LIMITS: readonly Limit[] = [
     title: "You cannot take back what an accountant has already been shown.",
     detail: "Access to past payments is permanent. Revoking a flow only stops future payments.",
     surface: "bg-seal-soft",
-    visual: <WalletAvatar address={previewAccounts.accountant} size={36} />,
+    visual: <WalletAvatar address={ILLUSTRATION_WALLETS.accountant} size={36} />,
   },
   {
     title: "Privacy depends on the Zama network.",
@@ -41,7 +41,7 @@ const LIMITS: readonly Limit[] = [
   },
   {
     title: "Bridge deposits and payouts are public.",
-    detail: "A bridge step leaves the private side, so both amounts can be read. The owner signs every one.",
+    detail: "Bridge is switched off on testnet. When it opens, it leaves the private side, so both amounts can be read.",
     surface: "bg-bridge",
     visual: <StepLogo kind="bridge" size={36} />,
   },

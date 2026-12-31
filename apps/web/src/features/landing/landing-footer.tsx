@@ -12,7 +12,7 @@ export function LandingFooter() {
           <span data-part="wordmark" className="font-bold">HushPot</span>
         </span>
         <p className="max-w-[40em] text-sm text-ink/70">
-          BSC testnet preview. MCP URLs are not live yet. Contracts are not audited.
+          Runs on BSC testnet with test money. Contracts are not audited.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-3 lg:gap-x-20">

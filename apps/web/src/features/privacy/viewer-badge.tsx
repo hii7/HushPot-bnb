@@ -1,13 +1,13 @@
 import type { Address, Viewer } from "@hushpot/domain";
 import { GlobeHemisphereWestIcon } from "@phosphor-icons/react/ssr";
-import { previewAccounts } from "@/composition/preview-accounts";
+import { ILLUSTRATION_WALLETS } from "@/shared/brand/illustration-wallets";
 import { BrandLogo } from "@/shared/brand/brand-logo";
 import { WalletAvatar } from "@/shared/brand/wallet-avatar";
 
 const VIEWER_WALLETS: Partial<Record<Viewer, Address>> = {
-  recipient: previewAccounts.budi,
-  accountant: previewAccounts.accountant,
-  owner: previewAccounts.owner,
+  recipient: ILLUSTRATION_WALLETS.budi,
+  accountant: ILLUSTRATION_WALLETS.accountant,
+  owner: ILLUSTRATION_WALLETS.owner,
 };
 
 export function ViewerBadge({ viewer, size = 40 }: { viewer: Viewer; size?: number }) {

@@ -1,7 +1,7 @@
 import { RobotIcon, ShieldCheckIcon } from "@phosphor-icons/react/ssr";
 import type { ReactNode } from "react";
 import { STEP_TRAITS, type Address, type StepKind } from "@hushpot/domain";
-import { previewAccounts } from "@/composition/preview-accounts";
+import { ILLUSTRATION_WALLETS } from "@/shared/brand/illustration-wallets";
 import { STEP_BRANDS } from "@/shared/brand/brands";
 import { BrandLogo, StepLogo } from "@/shared/brand/brand-logo";
 import { WalletAvatar } from "@/shared/brand/wallet-avatar";
@@ -59,7 +59,7 @@ export const CANVAS_NODES: readonly CanvasNode[] = [
   {
     ...stepNode("pay"),
     id: "salary",
-    body: <Person name="Sari" wallet={previewAccounts.sari} />,
+    body: <Person name="Sari" wallet={ILLUSTRATION_WALLETS.sari} />,
     footer: <Sealed rule="Fixed" seed="canvas-sari" />,
     left: 22.5,
     top: 11,
@@ -67,7 +67,7 @@ export const CANVAS_NODES: readonly CanvasNode[] = [
   {
     ...stepNode("pay"),
     id: "bill",
-    body: <Person name="Cable Store" wallet={previewAccounts.supplier} />,
+    body: <Person name="Cable Store" wallet={ILLUSTRATION_WALLETS.supplier} />,
     footer: <Sealed rule="Up to" seed="canvas-store" />,
     left: 42,
     top: 42,
