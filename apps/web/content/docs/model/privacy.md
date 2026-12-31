@@ -27,3 +27,4 @@ Your browser encrypts each amount with [Zama](https://docs.zama.org/protocol) be
 - **An accountant keeps access.** Payments an accountant can read stay readable, even after you revoke the flow.
 - **Swap and Earn show batch totals.** If only one person is in a batch, the total reveals their amount.
 - **Converting is public.** The amount you make private can be read by anyone. Convert more than you plan to pay.
+- **Bridge is public until the money is private.** The deposit on the other chain, the arrival and the amount you convert can be read by anyone. After that, your balance and payments are encrypted. The HushPot server and NEAR Intents see the token, chain and amount of each quote. See [Bridge with NEAR Intents](/docs/bridge/overview).

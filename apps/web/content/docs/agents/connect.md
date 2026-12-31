@@ -9,7 +9,7 @@ The clip is a shortened replay of a real run on BSC testnet, with the previous v
 Copy the full URL from the flow page. It ends with a key that opens your private strategy:
 
 ```bash
-claude mcp add --transport http hushpot-flow-2 https://hushpot-zama.vercel.app/api/mcp/2/<key>
+claude mcp add --transport http hushpot-flow-2 https://hushpot-privacy.vercel.app/api/mcp/2/<key>
 ```
 
 ## Cursor, OpenCode and Windsurf
@@ -21,7 +21,7 @@ Open [Connect AI](/connect), pick your flow and your client, and copy the config
   "mcpServers": {
     "hushpot-flow-2": {
       "type": "http",
-      "url": "https://hushpot-zama.vercel.app/api/mcp/2/<key>"
+      "url": "https://hushpot-privacy.vercel.app/api/mcp/2/<key>"
     }
   }
 }

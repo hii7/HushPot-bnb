@@ -56,6 +56,12 @@ export const DOCS_GROUPS: readonly DocsGroup[] = [
     ],
   },
   {
+    title: "Bridge",
+    pages: [
+      page("bridge/overview", "Bridge with NEAR Intents", "Bring in a token from another chain as private USDC, with a live quote and a simulated arrival."),
+    ],
+  },
+  {
     title: "Reference",
     pages: [
       page("reference/contracts", "Contracts", "Addresses on BSC testnet, and who can call what."),

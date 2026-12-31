@@ -6,6 +6,7 @@ It runs on BSC testnet with test money. The contracts are not audited, so do not
 
 ## What you can do with HushPot
 
+- **Bring money in from 31 chains.** More than 150 tokens can become private USDC that pays your team, through NEAR Intents. The quote is live, the arrival is simulated with test USDC, and making it private is a real transaction on BSC testnet. See [Bridge with NEAR Intents](/docs/bridge/overview).
 - **Pay a team privately.** Everyone sees that a payment happened. Only you and the person it pays can read the amount. See [Who can see what](/docs/model/privacy).
 - **Keep your strategy to yourself.** Wallets, steps, rules and schedule are sealed until the first run. See [Private strategies](/docs/model/strategies).
 - **Let an agent handle bills.** Your agent reads an invoice and enters the amount. A bill above your private cap pays 0. See [Step types](/docs/compose/steps).

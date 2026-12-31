@@ -19,7 +19,7 @@ A published flow cannot be edited. To change a recipient or an amount, revoke th
 
 Each flow has its own pot. Money in one pot can never pay for another flow. The balance is encrypted, and only you can open it.
 
-- **Add money** at any time from the flow page.
+- **Add money** at any time from the flow page. The money comes from your private balance, which you fill from your [Profile](/docs/wallet/profile) or with [Bridge](/docs/bridge/overview), from more than 150 tokens on 31 chains. The arrival is simulated for now.
 - **Withdraw** returns everything left in the pot to your private balance.
 - **Revoke** stops the flow for good. You can still withdraw afterwards.
 

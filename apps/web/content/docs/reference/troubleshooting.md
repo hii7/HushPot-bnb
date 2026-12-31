@@ -39,3 +39,11 @@ Their access starts with the first run. Before that, the strategy opens only for
 ## Private Earn says the simulation is not running
 
 Start it with `pnpm mainnet:simulate` on the computer you are using. See [Simulated mainnet](/docs/private-earn/simulated-mainnet).
+
+## Bridge gives no quote
+
+The quote comes from NEAR Intents, and it can refuse an amount that is too small. Try again after a moment, or with a larger amount.
+
+## Bridge says standard quote
+
+That is expected. NEAR gives confidential quotes only to invited partners, and HushPot has no partner key yet. See [Bridge with NEAR Intents](/docs/bridge/overview).

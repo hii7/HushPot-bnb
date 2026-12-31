@@ -12,6 +12,10 @@ Swaps private USDC into private BNB through a PancakeSwap V2 test pool. Swaps fr
 
 Deposits private USDC into a test vault. The yield is simulated, and the vault shares go to the owner of the flow. For real Aave contracts, see [Private Earn](/docs/private-earn/overview).
 
+## Not steps: Private Earn and Bridge
+
+[Private Earn](/docs/private-earn/overview) and [Bridge](/docs/bridge/overview) sit on the same canvas, but they are not part of the flow. Only you can use them, and they are not in the MCP server. Bridge brings money in, so a pot can pay it out.
+
 ## Fixed or filled in by the agent
 
 | Amount | How it works | Who knows it |

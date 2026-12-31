@@ -1,5 +1,7 @@
 You need a browser wallet such as MetaMask and a little test BNB for network fees. Test money is free, and nothing here has real value.
 
+If you prefer to be shown around, choose **Take the tour**. It walks you from the Profile page to your first receipt.
+
 ## 1. Get test BNB
 
 Open the [BNB Chain faucet](https://www.bnbchain.org/en/testnet-faucet) and request test BNB for your wallet. Publishing a flow costs far less than 0.01 test BNB.
@@ -11,6 +13,8 @@ Open your [Profile](/profile) and connect your wallet. Choose **Get 10,000 test 
 ![Getting test USDC, making part of it private and opening the private balance](profile)
 
 The amount you convert is public. Convert more than one payroll adds up to, so nobody can work out the total.
+
+**Or bring it in from another chain.** [Bridge](/docs/bridge/overview) quotes more than 150 tokens on 31 chains and gives you the result as private USDC. The quote is live, and the arrival is simulated with test USDC.
 
 ## 3. Compose a flow
 

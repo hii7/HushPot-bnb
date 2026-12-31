@@ -23,7 +23,7 @@ Open `http://localhost:3000`. No settings are needed. MCP URLs then start with `
 | `pnpm typecheck` | Checks the types |
 | `pnpm test` | Runs the business rule and contract tests. Needs Foundry |
 | `pnpm build` | Makes a production build |
-| `pnpm mainnet:simulate` | Starts the [simulated mainnet](/docs/private-earn/simulated-mainnet) |
+| `pnpm mainnet:simulate` | Starts the [simulated mainnet](/docs/private-earn/simulated-mainnet) for Private Earn |
 
 ## Settings
 
@@ -34,3 +34,4 @@ All of them are optional.
 | `NEXT_PUBLIC_HUSHPOT_DEPLOYMENT` | JSON with other contract addresses, for example of a local node |
 | `NEXT_PUBLIC_SIMULATED_MAINNET_RPC` | Address of the simulated mainnet |
 | `BNB_ARCHIVE_RPC`, `BNB_FORK_BLOCK` | Node and block that the simulated mainnet copies |
+| `NEAR_INTENTS_API_KEY` | Partner key for NEAR Intents. Switches Bridge to confidential quotes. Read only by the server, so never add `NEXT_PUBLIC_` to its name |

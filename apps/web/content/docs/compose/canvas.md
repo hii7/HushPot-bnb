@@ -11,6 +11,10 @@ The [canvas](/flows/new) is where you compose a flow. Steps are on the left, the
 
 On a phone the canvas is a list. Choose **Add a step** to open the cards.
 
+## Private Earn and Bridge
+
+[Private Earn](/docs/private-earn/overview) and [Bridge](/docs/bridge/overview) are separate cards. You sign them yourself, your agent cannot use them, and they do not count toward the 5 steps of a flow. Private Earn stands on its own and runs on a simulated mainnet. Bridge is joined to the agent trigger by a line marked **Fills the pot**. It has a live quote and a simulated arrival.
+
 ## Flow settings
 
 Click an empty part of the canvas to set the name, agent wallet, pot, end date, minimum gap and accountant.
