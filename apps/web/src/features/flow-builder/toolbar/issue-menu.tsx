@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretDownIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, MagicWandIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useId } from "react";
 import { swift } from "@/shared/motion/transitions";
@@ -9,6 +9,7 @@ import { StatusLabel } from "@/shared/ui/status-label";
 import { useBuilderStore } from "../builder-store";
 import { findIssues, ISSUE_COPY, summariseIssues } from "../model/issue-copy";
 import { stepTitle } from "../model/step-catalog";
+import { useTestData } from "../use-test-data";
 
 type IssueMenuProps = { open: boolean; onOpenChange: (open: boolean) => void };
 
@@ -17,6 +18,7 @@ export function IssueMenu({ open, onOpenChange }: IssueMenuProps) {
   const draft = useBuilderStore((state) => state.draft);
   const available = useWalletStore((state) => state.balances?.privateUsdc ?? null);
   const inspect = useBuilderStore((state) => state.inspect);
+  const fillTestData = useTestData();
   const issues = findIssues(draft, available);
   const { tone, text } = summariseIssues(issues);
   const label = <StatusLabel tone={tone}>{text}</StatusLabel>;
@@ -47,6 +49,24 @@ export function IssueMenu({ open, onOpenChange }: IssueMenuProps) {
           transition={swift}
           className="absolute top-full left-0 z-20 mt-1 w-80 max-w-[calc(100vw-2.5rem)] divide-y divide-line rounded-control border border-line bg-paper px-4 shadow-float"
         >
+          {tone === "stop" && draft.steps.length > 0 && (
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenChange(false);
+                  void fillTestData();
+                }}
+                className="flex w-full items-center gap-3 py-3 text-left text-sm text-seal"
+              >
+                <MagicWandIcon size={20} className="shrink-0" />
+                <span className="grid">
+                  Fill with test data
+                  <span className="text-xs text-faint">Test wallets and small amounts for every empty field</span>
+                </span>
+              </button>
+            </li>
+          )}
           {issues.map((issue) => {
             const { message, opens } = ISSUE_COPY[issue.code];
             const step = draft.steps.find((entry) => entry.id === issue.stepId);
