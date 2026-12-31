@@ -7,7 +7,7 @@ import { ProductPage } from "@/shared/ui/product-page";
 
 export const metadata: Metadata = {
   title: "Templates",
-  description: "Private payment flows you can open on the canvas and make your own.",
+  description: "Private payment strategies you can open on the canvas and make your own.",
 };
 
 export default function TemplatesPage() {
@@ -15,7 +15,7 @@ export default function TemplatesPage() {
     <ProductPage>
       <PageHeader
         title="Private templates"
-        description="Pick a flow, then add your wallets and amounts on the canvas. Nothing is published until you confirm."
+        description="Pick a flow, then add your wallets and amounts on the canvas. Your strategy is sealed when you publish it."
         actions={
           <ButtonLink href="/flows/new" variant="secondary" icon={<PlusIcon size={16} aria-hidden="true" />}>
             Open the canvas

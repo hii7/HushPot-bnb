@@ -12,7 +12,7 @@ export default function PrivacyPage() {
     <ProductPage>
       <PageHeader
         title="Public vs private"
-        description="HushPot encrypts how much you pay. Who you pay and when stays public, like any other payment on BNB Chain."
+        description="HushPot seals your strategy until its first run, and keeps your amounts encrypted after it. Who was paid, and when, becomes public."
       />
       <PaymentComparison />
       <VisibilitySection />

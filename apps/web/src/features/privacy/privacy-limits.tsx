@@ -10,6 +10,18 @@ type Limit = { title: string; detail: string; surface: string; visual: ReactNode
 
 const LIMITS: readonly Limit[] = [
   {
+    title: "The first run shows the steps on chain.",
+    detail: "Before it, your strategy is sealed. After it, anyone can read the wallets, order, rules and schedule, but not the amounts.",
+    surface: "bg-swap",
+    visual: <StepLogo kind="pay" size={36} />,
+  },
+  {
+    title: "Your MCP URL opens your strategy.",
+    detail: "The HushPot server reads the strategy when your agent calls it. Anyone you give the URL to can read the steps, but cannot move money.",
+    surface: "bg-bridge",
+    visual: <BrandLogo name="mcp" size={36} />,
+  },
+  {
     title: "A bill you type to an AI is not private from that AI.",
     detail: "The AI provider and the HushPot server both read it. Fixed pay is never sent to either.",
     surface: "bg-earn",
@@ -23,7 +35,7 @@ const LIMITS: readonly Limit[] = [
   },
   {
     title: "Privacy depends on the Zama network.",
-    detail: "Its operators hold the decryption key in shares. If enough of them worked together, they could open amounts.",
+    detail: "Its operators hold the decryption key in shares. If enough of them worked together, they could open strategies and amounts.",
     surface: "bg-pay",
     visual: <BrandLogo name="zama" size={36} />,
   },
@@ -56,7 +68,7 @@ export function PrivacyLimits() {
           <h2 id="privacy-limits" className="text-headline">
             Where privacy ends
           </h2>
-          <p className="text-base text-pretty">Encryption hides amounts, not everything. Know these six limits first.</p>
+          <p className="text-base text-pretty">Encryption hides your strategy and amounts, not everything. Know these eight limits first.</p>
         </div>
         <HiddenAndOpen />
       </div>

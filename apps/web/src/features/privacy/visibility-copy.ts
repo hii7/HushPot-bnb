@@ -9,7 +9,8 @@ export const VIEWER_LABELS: Record<Viewer, string> = {
 };
 
 export const FIELD_COPY: Record<PrivateField, { label: string; detail: string }> = {
-  addresses: { label: "Wallet addresses", detail: "Sender and recipients" },
+  strategy: { label: "A strategy that has not run", detail: "Wallets, steps, rules and schedule" },
+  addresses: { label: "Wallets in a run", detail: "The first run shows the steps and who they pay" },
   timing: { label: "Time and number of payments", detail: "Every run is a public transaction" },
   "wrap-amount": { label: "Amount you make private", detail: "When test USDC becomes private USDC" },
   "fixed-amount": { label: "Fixed pay", detail: "Set by the owner, such as a salary" },
