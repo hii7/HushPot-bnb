@@ -7,16 +7,17 @@
   </a>
 </p>
 
-<h1 align="center">Private Stablecoin Orchestration</h1>
+<h1 align="center">Private Stablecoin Orchestration Strategies</h1>
 
 <p align="center">
-  Let AI run your payroll without ever seeing a salary. Compose a stablecoin flow, lock who gets paid, and hand your AI agent one MCP URL.
+  Let AI run your payroll without ever seeing a salary. Compose a stablecoin strategy, seal it on chain, and hand your AI agent one MCP URL.
 </p>
 
 <p align="center">
   <a href="https://hushpot-zama.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live demo on Vercel" /></a>
-  <a href="https://hushpot-zama.vercel.app/api/mcp/2/SKILL.md"><img src="https://img.shields.io/badge/MCP-One_URL_per_flow-2F5BE8?style=for-the-badge&logo=modelcontextprotocol&logoColor=white" alt="One MCP URL per flow" /></a>
-  <a href="https://testnet.bscscan.com/address/0xe72400a6d2dd22bc0aeaf79d342044ec2172f74c"><img src="https://img.shields.io/badge/BNB_Chain-Testnet-F0B90B?style=for-the-badge&logo=bnbchain&logoColor=black" alt="BNB Chain testnet" /></a>
+  <a href="https://hushpot-zama.vercel.app/docs"><img src="https://img.shields.io/badge/Docs-22_pages-2F5BE8?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Docs with 22 pages" /></a>
+  <a href="https://hushpot-zama.vercel.app/docs/agents/connect"><img src="https://img.shields.io/badge/MCP-One_URL_per_flow-2F5BE8?style=for-the-badge&logo=modelcontextprotocol&logoColor=white" alt="One MCP URL per flow" /></a>
+  <a href="https://testnet.bscscan.com/address/0xbf3d52f50db15e30e3f17d9acc821211fef75b61"><img src="https://img.shields.io/badge/BNB_Chain-Testnet-F0B90B?style=for-the-badge&logo=bnbchain&logoColor=black" alt="BNB Chain testnet" /></a>
   <a href="https://docs.zama.org/protocol"><img src="https://img.shields.io/badge/Zama-FHEVM-FFD208?style=for-the-badge&logoColor=black" alt="Zama FHEVM" /></a>
   <a href="https://docs.privacypools.com"><img src="https://img.shields.io/badge/Privacy_Pools-v2-111214?style=for-the-badge" alt="Privacy Pools v2" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
@@ -28,15 +29,16 @@
   <a href="#architecture">Architecture</a> ·
   <a href="#evidence">Evidence</a> ·
   <a href="#setup">Setup</a> ·
-  <a href="https://hushpot-zama.vercel.app">Open the app</a>
+  <a href="https://hushpot-zama.vercel.app/docs">Docs</a>
 </p>
 
 ---
 
-HushPot lets an AI agent move stablecoins for you without learning how much. You draw a flow of payments, swaps and deposits on a canvas. HushPot encrypts the amounts with **Zama's fully homomorphic encryption**, locks the recipients in a contract on **BNB Chain**, and gives you **one MCP URL** for that flow. Any MCP client can run it after you approve.
+HushPot lets an AI agent move stablecoins for you without learning how much. You draw a flow of payments, swaps and deposits on a canvas. HushPot seals the whole strategy, computes on the amounts with **Zama's fully homomorphic encryption**, enforces it in a contract on **BNB Chain**, and gives you **one MCP URL** for that flow. Any MCP client can run it after you approve.
 
 > **The agent starts the run. The contract decides what it can do.**
 >
+> - **Nobody else can read your strategy before it runs** → wallets, steps, rules and schedule are sealed on chain.
 > - **It cannot redirect money** → a different recipient cancels the whole run.
 > - **It cannot overspend** → an amount above your private cap pays 0, and the agent is not told.
 > - **It cannot run twice** → every run needs a new approval from you.
@@ -50,7 +52,7 @@ HushPot lets an AI agent move stablecoins for you without learning how much. You
 ## See it in action
 
 <p align="center">
-  <a href="https://hushpot-zama.vercel.app"><img src=".github/readme/cover.webp" alt="The HushPot landing page: Private Stablecoin Orchestration" width="100%" /></a>
+  <a href="https://hushpot-zama.vercel.app"><img src=".github/readme/cover.webp" alt="The HushPot landing page" width="100%" /></a>
 </p>
 
 <table>
@@ -87,7 +89,7 @@ A real dry run against the contract on BSC testnet. You see every step, what is 
 
 ### Export it as an MCP server
 
-Your browser encrypts the amounts, then one wallet confirmation publishes the flow and fills the pot. The window with your MCP URL, commands and config opens by itself.
+Your browser seals the strategy and its amounts, then one wallet confirmation publishes the flow and fills the pot. The window with your MCP URL, commands and config opens by itself.
 
 [Connect an agent](#connect-an-ai-agent) · [How an amount stays private](#how-an-amount-stays-private)
 
@@ -103,7 +105,7 @@ Your browser encrypts the amounts, then one wallet confirmation publishes the fl
 
 The agent previews the plan, enters the supplier's bill and sends the run through a local signer. It never sees the salary, and it says so when it cannot confirm what was paid.
 
-[Transaction](https://testnet.bscscan.com/tx/0x83998a50fbfe4cc6f36b32992d422649f6158487e809a9b000a341456a0a8812) · [This flow's SKILL.md](https://hushpot-zama.vercel.app/api/mcp/2/SKILL.md)
+[Transaction](https://testnet.bscscan.com/tx/0x83998a50fbfe4cc6f36b32992d422649f6158487e809a9b000a341456a0a8812) · [Connect an agent](#connect-an-ai-agent)
 
 </td>
 <td width="50%">
@@ -115,7 +117,7 @@ The agent previews the plan, enters the supplier's bill and sends the run throug
 
 ### Open the receipt, as each viewer
 
-The owner signs once to open the amounts. Here the salary was paid, and a bill of 501 above a cap of 500 was paid 0. Switch to Agent or Public to see what they can see.
+The owner signs once to open the amounts. Here the salary was paid, and a bill of 81 above a cap of 80 was paid 0. Switch to Agent or Public to see what they can see.
 
 [Who can see what](#who-can-see-what) · [Privacy page](https://hushpot-zama.vercel.app/privacy)
 
@@ -129,7 +131,7 @@ The owner signs once to open the amounts. Here the salary was paid, and a bill o
 
 ### Put idle cash to work, privately
 
-Private Earn deposits USDT into Aave through Privacy Pools v2 and withdraws to a new wallet without pointing back to the deposit. It runs on a local copy of BNB mainnet.
+Drop the Private Earn card on the canvas. It deposits USDT into Aave through Privacy Pools v2 and withdraws to a new wallet without pointing back to the deposit. It runs on a local copy of BNB mainnet.
 
 [Private Earn](#privacy-pools-integration) · [Run it](#private-earn-on-a-simulated-mainnet)
 
@@ -149,11 +151,13 @@ Private Earn deposits USDT into Aave through Privacy Pools v2 and withdraws to a
 | Question | Where to see it |
 | --- | --- |
 | Does it work? | [Live demo](https://hushpot-zama.vercel.app), and a [run on BSC testnet](https://testnet.bscscan.com/tx/0x83998a50fbfe4cc6f36b32992d422649f6158487e809a9b000a341456a0a8812) that an AI agent started through MCP. |
-| Is confidentiality at the heart of it? | Limits, pot, requested amounts and payments are all encrypted `euint64` values. The contract compares and moves them without decrypting. See [Zama Integration](#zama-integration). |
+| Is confidentiality at the heart of it? | Limits, pot, requested amounts and payments are all encrypted `euint64` values, and the key to each strategy is an encrypted `euint256`. The contract compares and moves amounts without decrypting. See [Zama Integration](#zama-integration). |
+| Can others copy my strategy? | Not before it runs. The contract holds an encrypted copy and a fingerprint, and the key to it is a Zama ciphertext. See [How a strategy stays private](#how-a-strategy-stays-private). |
 | What is new? | An agent that can pay people but cannot read what they earn. A bill above the cap looks the same to the agent as one within it, so it cannot probe for your limit. |
 | Is it honest? | Every step names what is public. See [Who can see what](#who-can-see-what) and [What is real and what is not](#what-is-real-and-what-is-not). |
-| Is the code sound? | 26 contract tests, 33 tests of the business rules, and an agent journey of 11 checks. CI runs lint, types and a production build on every push. |
-| Can I try the MCP server? | `https://hushpot-zama.vercel.app/api/mcp/2` answers `preview` and `status` for a published flow, without any key. |
+| Is the code sound? | 28 contract tests, 35 tests of the business rules, and an agent journey of 12 checks. CI runs lint, types and a production build on every push. |
+| Can a new user understand it? | [22 pages of docs](https://hushpot-zama.vercel.app/docs) with clips, search and a raw Markdown version of every page. |
+| Can I try the MCP server? | Publish a flow from a template and copy its URL. Every URL carries the key to one private strategy, so none is listed here. |
 
 ---
 
@@ -172,6 +176,7 @@ Sari does not need another multisig. She needs to decide once who gets paid and 
 Agents can already pay. Doing it safely and privately is the hard part:
 
 - **Amounts are public**: anyone can read every salary on a block explorer.
+- **Strategies are public**: a payment rule stored in a contract shows everyone who you will pay, in which order and when.
 - **Agents see everything**: to send a payment, the agent and its AI provider learn the amount.
 - **A wallet is all or nothing**: an agent that holds a key can empty it, or be talked into paying a stranger by a fake invoice.
 - **Private tools do not compose**: private payments, swaps and yield live in separate apps, and none of them speaks to an agent.
@@ -183,7 +188,7 @@ Agents can already pay. Doing it safely and privately is the hard part:
 HushPot is an orchestration layer for private stablecoins:
 
 - **One canvas** for payments, swaps and deposits, with a pot that funds the whole flow.
-- **One encrypted policy** on chain: recipients, caps, timing and approval.
+- **One private strategy** on chain: recipients, steps, rules and timing stay sealed until the first run, and amounts stay encrypted after it.
 - **One MCP URL** that turns the flow into tools for Claude Code, Cursor, OpenCode, Windsurf or any other MCP client.
 
 ---
@@ -201,6 +206,7 @@ HushPot is an orchestration layer for private stablecoins:
 
 ## Features
 
+- **Private strategies**: sealed in the browser, checked by the contract, and opened only by your wallet or your MCP URL.
 - **Visual canvas**: drag steps in, reorder them, and see what is missing before you publish.
 - **Private templates**: team pay, salary run, contractor invoices, treasury split, gas reserve and idle cash.
 - **Dry run and guardrails**: the real contract call is estimated before anything is signed.
@@ -209,7 +215,8 @@ HushPot is an orchestration layer for private stablecoins:
 - **Local signer**: the agent key stays on your computer, and the signer refuses anything but a HushPot run.
 - **Private receipts**: the owner and an optional accountant can open amounts. Agent and public views show what others see.
 - **Batched swap and yield**: runs from different owners share a batch, so the pool only sees a total.
-- **Private Earn**: Aave yield through Privacy Pools v2, signed by the owner only.
+- **Private Earn**: a canvas card for Aave yield through Privacy Pools v2, signed by the owner only.
+- **Profile**: your wallet, a free test USDC faucet, and your public and private balances.
 - **Light and dark mode**, phone layout and keyboard control.
 
 ---
@@ -234,6 +241,7 @@ Every rule that involves an amount runs on encrypted values inside [`HushPot.sol
 
 | HushPot | Zama and ERC-7984 | Detail |
 | --- | --- | --- |
+| Key to a strategy | `euint256`, `FHE.allow` | Only the owner can decrypt it, and the accountant after the first run |
 | Caps and fixed amounts | `FHE.fromExternal` | Encrypted in the browser with a proof bound to the owner and the contract |
 | "Above the cap pays 0" | `FHE.le`, `FHE.and`, `FHE.select` | Checks the cap and the pot without decrypting. Nothing reverts, so the agent cannot tell |
 | Filling the pot | `confidentialTransferAndCall` | Encrypted transfer of cUSDC into one flow |
@@ -244,11 +252,12 @@ Every rule that involves an amount runs on encrypted values inside [`HushPot.sol
 
 | Component | File | Description |
 | --- | --- | --- |
-| **Flow contract** | [`HushPot.sol`](packages/contracts/src/HushPot.sol) | Flows, encrypted limits and pots, approval, runs, revoke and withdraw |
+| **Flow contract** | [`HushPot.sol`](packages/contracts/src/HushPot.sol) | Sealed strategies, encrypted limits and pots, approval, runs, revoke and withdraw |
 | **Swap route** | [`SwapBatcher.sol`](packages/contracts/src/routes/SwapBatcher.sol) | Private USDC to private BNB through a PancakeSwap V2 test pool |
 | **Earn route** | [`EarnBatcher.sol`](packages/contracts/src/routes/EarnBatcher.sol) | Private USDC into a test vault |
 | **Zama client** | [`zama-client.ts`](packages/infrastructure/src/zama-client.ts) | Encryption, permits and decryption in the browser |
 | **Publishing** | [`flow-gateway.ts`](packages/infrastructure/src/flow-gateway.ts) | Dry run, encryption, and one atomic publish with a fallback |
+| **Strategy sealing** | [`strategy.ts`](packages/infrastructure/src/strategy.ts) | Encrypts a strategy, and checks it against its fingerprint |
 | **Agent server** | [`flow-server.ts`](packages/infrastructure/src/agent/flow-server.ts), [`flow-agent.ts`](packages/infrastructure/src/agent/flow-agent.ts) | MCP tools that return an unsigned transaction |
 | **Agent signer** | [`run-signer.ts`](packages/agent-signer/src/run-signer.ts) | Signs only `run` on the HushPot contract, on the right network, without BNB |
 
@@ -256,7 +265,7 @@ Every rule that involves an amount runs on encrypted values inside [`HushPot.sol
 
 ## Privacy Pools Integration
 
-Private Earn uses the [Privacy Pools v2](https://docs.privacypools.com) TypeScript SDK for a yield deposit, note discovery and withdrawal. It sits next to flows, not inside them: the owner signs, and the agent has no access.
+Private Earn uses the [Privacy Pools v2](https://docs.privacypools.com) TypeScript SDK for a yield deposit, note discovery and withdrawal. It is a card on the same canvas, but not a step of the flow: the owner signs, and the agent has no access.
 
 | Step | What happens |
 | --- | --- |
@@ -278,9 +287,9 @@ Code: [`privacy-pools-earn.ts`](packages/infrastructure/src/private-earn/privacy
 ```mermaid
 flowchart LR
   O[Owner] -->|compose, approve| W[Web app and canvas]
-  W -->|encrypted limits and pot| H[HushPot contract on BSC testnet]
+  W -->|sealed strategy, encrypted limits and pot| H[HushPot contract on BSC testnet]
   W -->|one URL per flow| A[AI agent, any MCP client]
-  A -->|preview, run, status| M[MCP server, holds no key]
+  A -->|preview, run, status| M[MCP server, holds no wallet key]
   M -->|reads the flow| H
   M -->|unsigned transaction| A
   A -->|sign_and_send| S[Local signer with the agent key]
@@ -301,7 +310,7 @@ sequenceDiagram
     participant S as Local signer
     participant H as HushPot contract
 
-    O->>H: publish flow with encrypted limits, fill the pot
+    O->>H: publish the sealed strategy with encrypted limits, fill the pot
     O->>H: approve the next run
     A->>M: preview
     M-->>A: steps, wallets, which amounts to enter
@@ -311,7 +320,7 @@ sequenceDiagram
     A->>S: sign_and_send
     S->>S: check contract, network and function
     S->>H: run
-    Note over H: compare encrypted amounts, pay or pay 0
+    Note over H: check the strategy, compare encrypted amounts, pay or pay 0
     A->>M: status
     M-->>A: finished, not how much was paid
     O->>H: open the receipt with a signature
@@ -340,7 +349,7 @@ Dependencies point inward only.
 Get test USDC → Make it private → Pick a template → Simulate → Export MCP → Approve each run → Open the receipt
 ```
 
-1. **Fund**: click your balance, get test USDC and make it private.
+1. **Fund**: open your profile, get test USDC and make it private.
 2. **Compose**: lock a wallet for each step, then set an amount or a cap.
 3. **Export**: publish the flow and fill its pot. The MCP URL appears.
 4. **Approve**: one approval covers one run.
@@ -353,6 +362,19 @@ preview → run → sign_and_send → status
 ```
 
 The MCP server never signs or sends. It returns an unsigned transaction, and the signer on your computer accepts only a HushPot run on the right network.
+
+### How a strategy stays private
+
+```
+You draw a strategy → sealed with a random key in your browser → stored with a fingerprint → checked and followed at the first run
+```
+
+- The contract stores an AES-GCM ciphertext of the strategy and its `keccak256` fingerprint, with a secret salt so nobody can guess it.
+- The key is stored as a Zama `euint256`. The owner can open it on any device with one free signature, and the accountant after the first run.
+- The MCP URL carries the key, so the server stays without a database. Whoever has the URL can read the steps, but cannot move money or read a private amount.
+- Every flow stores five encrypted limits, so the number of steps does not show.
+
+The first run makes the wallets, order, rules and schedule public, because the contract has to follow them and token transfers record who was paid. The owner's wallet and the times of publishing, funding and approving are public from the start.
 
 ### How an amount stays private
 
@@ -368,13 +390,15 @@ Bills that the agent enters are different: the agent, its AI provider and the Hu
 
 | | Public | AI agent | Recipient | Accountant | Owner |
 | --- | --- | --- | --- | --- | --- |
-| Wallets and timing | Yes | Yes | Yes | Yes | Yes |
+| A strategy that has not run | No | Yes | No | No | Yes |
+| Wallets and timing of a run | Yes | Yes | Yes | Yes | Yes |
 | Amount when USDC is made private | Yes | Yes | Yes | Yes | Yes |
 | Fixed payments | No | No | Their own | Yes | Yes |
 | Bills the agent enters | No | Yes | Their own | Yes | Yes |
 | Caps and the pot | No | No | No | No | Yes |
 | Which step paid 0 | No | No | Their own | Yes | Yes |
 
+- The first run makes a strategy public: wallets, order, rules and schedule. Amounts stay encrypted.
 - An accountant's access to past payments cannot be taken back.
 - Swap and Earn settle in batches with a public total. A batch with one person in it reveals that person's amount.
 
@@ -407,13 +431,13 @@ Open http://localhost:3000. No settings are needed: the app uses the contracts o
    ```json
    {
      "mcpServers": {
-       "hushpot-flow-2": { "type": "http", "url": "https://hushpot-zama.vercel.app/api/mcp/2" },
+       "hushpot-flow-2": { "type": "http", "url": "https://hushpot-zama.vercel.app/api/mcp/2/<key>" },
        "hushpot-signer": { "command": "node", "args": ["<path to repo>/packages/agent-signer/bin/hushpot-signer.mjs"] }
      }
    }
    ```
 
-   Flow 2 is the public example. You can preview it, but only its own agent wallet can run it.
+   Copy the full URL from the flow page. It opens your private strategy, so give it only to your agent.
 
 4. Approve the next run in the app, then ask your agent to run the flow.
 
@@ -425,7 +449,7 @@ Privacy Pools has no BSC testnet, so this runs on a local copy of BNB mainnet:
 pnpm mainnet:simulate
 ```
 
-Then open **Private Earn** on the Funds page. Real here: the deployed Privacy Pools and Aave contracts, the proofs, and the ceremony circuit files, checked against their published hashes. Simulated: the USDT, the deposit review, the relayer and the passing of time. The test wallet lives in your browser. Never send it real money.
+Then add the **Private Earn** card on the [canvas](https://hushpot-zama.vercel.app/flows/new). Real here: the deployed Privacy Pools and Aave contracts, the proofs, and the ceremony circuit files, checked against their published hashes. Simulated: the USDT, the deposit review, the relayer and the passing of time. The test wallet lives in your browser. Never send it real money.
 
 ### Commands
 
@@ -460,10 +484,10 @@ Husky runs lint and type checks before each commit. GitHub Actions runs lint, ty
 
 | Contract | Address |
 | --- | --- |
-| HushPot | [`0xe72400a6d2dd22bc0aeaf79d342044ec2172f74c`](https://testnet.bscscan.com/address/0xe72400a6d2dd22bc0aeaf79d342044ec2172f74c) |
-| Swap batcher | [`0x7d6eb8825fd9917d27372766409fd35712b0d184`](https://testnet.bscscan.com/address/0x7d6eb8825fd9917d27372766409fd35712b0d184) |
+| HushPot | [`0xbf3d52f50db15e30e3f17d9acc821211fef75b61`](https://testnet.bscscan.com/address/0xbf3d52f50db15e30e3f17d9acc821211fef75b61) |
+| Swap batcher | [`0x415958db4ab20d58fedbfa69847a42f5ac7698a2`](https://testnet.bscscan.com/address/0x415958db4ab20d58fedbfa69847a42f5ac7698a2) |
 | Private BNB (cBNB) | [`0x7c3ac030c77bdd4037592c8e6072603a28bc21b0`](https://testnet.bscscan.com/address/0x7c3ac030c77bdd4037592c8e6072603a28bc21b0) |
-| Earn batcher | [`0x5b3a6b5b33f7b49748f5e80a5a318a42e3a13fbe`](https://testnet.bscscan.com/address/0x5b3a6b5b33f7b49748f5e80a5a318a42e3a13fbe) |
+| Earn batcher | [`0x3273ef8713a13c726bdff95c9497000f023c1300`](https://testnet.bscscan.com/address/0x3273ef8713a13c726bdff95c9497000f023c1300) |
 | Private vault share | [`0x84c836b5b5310dfc76651d37e6c53a17e5062393`](https://testnet.bscscan.com/address/0x84c836b5b5310dfc76651d37e6c53a17e5062393) |
 | Test vault | [`0xf5c05efa1e88654070ebada2613fc4206f3ececd`](https://testnet.bscscan.com/address/0xf5c05efa1e88654070ebada2613fc4206f3ececd) |
 | Private USDC (cUSDCMock, by Zama) | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
@@ -474,11 +498,14 @@ Husky runs lint and type checks before each commit. GitHub Actions runs lint, ty
 
 ### On BSC testnet
 
+The flows below used the first version of the contract, which encrypted amounts but did not seal strategies yet. The last row is the current contract.
+
 | Date (UTC) | Step | Transaction |
 | --- | --- | --- |
 | 30 December 2026 | HushPot contract deployed | [`0x46aa158a…bcb233`](https://testnet.bscscan.com/tx/0x46aa158ade0c28b264d402ee6eed520492ef98cc1f732e526d76a5dff5bcb233) |
 | 30 December 2026 | The pot of flow 1 is filled with an encrypted amount | [`0x495ba415…4417a`](https://testnet.bscscan.com/tx/0x495ba41538bfd83b36340c6f933b713eae1201b5e137db1feabaf69bb1d4417a) |
 | 31 December 2026, 03:21 | Claude Code runs flow 2 through MCP and the local signer | [`0x83998a50…a8812`](https://testnet.bscscan.com/tx/0x83998a50fbfe4cc6f36b32992d422649f6158487e809a9b000a341456a0a8812) |
+| 31 December 2026 | HushPot contract with private strategies deployed | [`0xe4674580…4ea14d7f`](https://testnet.bscscan.com/tx/0xe46745800d8c3329f6cd731515a3f014082148b2ff4b465829f718438ea14d7f) |
 
 In that run the agent entered a bill of 401, one above the cap. Nothing it received showed the salary, the cap or the result. A second run in the same period was refused.
 
@@ -491,7 +518,8 @@ Each one has a test in [`HushPot.t.sol`](packages/contracts/test/HushPot.t.sol) 
 | A bill exactly at the cap | Paid in full |
 | A bill one unit above the cap | Pays 0, and the other steps are still paid |
 | A pot that is too small | Skips only the steps it cannot cover |
-| A different recipient | The whole run is cancelled |
+| A different recipient, step, rule or date | The whole run is cancelled |
+| Somebody reads the contract before the first run | No wallet of the strategy appears in its storage or events |
 | A run without approval, or too early | Refused |
 | The agent tries to approve, withdraw or revoke | Refused |
 | Money sent to somebody else's flow | Refused |
@@ -503,13 +531,13 @@ Each one has a test in [`HushPot.t.sol`](packages/contracts/test/HushPot.t.sol) 
 
 | Part | Status |
 | --- | --- |
-| Flows, limits, pots, payments and receipts | Real encrypted transactions on BSC testnet |
+| Sealed strategies, limits, pots, payments and receipts | Real encrypted transactions on BSC testnet |
 | USDC and BNB | Test tokens without value |
 | Pay by an AI agent | Done on BSC testnet |
 | Swap | PancakeSwap V2 test pool. Tested on a local chain, not yet run by an agent on testnet |
 | Earn inside a flow | Test vault with simulated yield |
 | Private Earn | Real contracts and proofs on a local copy of BNB mainnet. No mainnet deposit yet |
-| Privacy | Amounts are encrypted. Wallets and timing are public, so HushPot is private, not anonymous |
+| Privacy | Strategies are sealed until their first run, and amounts stay encrypted. Wallets and timing of a run are public, so HushPot is private, not anonymous |
 
 ---
 
@@ -527,6 +555,7 @@ Not built yet:
 ## Checklist
 
 - [x] Encrypted limits, pot and payments on BSC testnet
+- [x] Private strategies, sealed until the first run
 - [x] Canvas, private templates, dry run and guardrails
 - [x] One MCP server and `SKILL.md` per flow
 - [x] Local signer that only runs flows
@@ -534,6 +563,7 @@ Not built yet:
 - [x] Receipts for owner, accountant, agent and public
 - [x] Private Earn with the Privacy Pools v2 SDK on a simulated mainnet
 - [x] Live demo on Vercel
+- [x] Docs with clips, search and raw Markdown
 - [ ] Demo video
 - [ ] Private Earn on BNB mainnet
 
@@ -544,7 +574,7 @@ Not built yet:
 | | |
 | --- | --- |
 | **Event** | [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) |
-| **Idea** | Private Stablecoin Orchestration for AI agents |
+| **Idea** | Private stablecoin orchestration strategies for AI agents |
 | **Built on** | Zama FHEVM and ERC-7984, Privacy Pools v2, Model Context Protocol |
 | **Network** | BSC testnet, and a local copy of BNB mainnet for Private Earn |
 | **Live demo** | <https://hushpot-zama.vercel.app> |
