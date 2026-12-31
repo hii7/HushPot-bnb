@@ -58,6 +58,21 @@ pnpm build
 
 Contracts, a local test chain and deployment: [packages/contracts](packages/contracts/README.md).
 
+## Private Earn on a simulated mainnet
+
+The Funds page can put idle USDT to work in Aave through [Privacy Pools v2](https://docs.privacypools.com), using its TypeScript SDK for the deposit, note discovery and withdrawal. Privacy Pools has no BSC testnet, so this runs on a local copy of BNB mainnet. It is separate from flows, and the AI agent has no access to it.
+
+```bash
+pnpm mainnet:simulate
+pnpm --filter @hushpot/infrastructure test:private-earn
+```
+
+Real here: the deployed Privacy Pools and Aave contracts, the proofs made on your device, and the ceremony circuit files, which are checked against their published hashes. Simulated: the USDT, the deposit review, the relayer and the passing of time.
+
+Public: the deposit wallet and amount, the withdrawal wallet and amount. Private: which deposit a withdrawal came from. Matching amounts and few other users make that easier to guess.
+
+The test wallet lives in your browser. Never send it real money. Set `BNB_ARCHIVE_RPC` if the default public node is slow.
+
 ## Connect an AI agent
 
 1. Create the agent wallet. The key stays in `~/.hushpot/agent-key`, and only the address is printed.
