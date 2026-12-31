@@ -6,13 +6,16 @@
   "exports": {
     ".": "./src/index.ts",
     "./agent": "./src/agent/index.ts",
-    "./private-earn": "./src/private-earn/index.ts"
+    "./private-earn": "./src/private-earn/index.ts",
+    "./private-bridge": "./src/private-bridge/index.ts",
+    "./private-bridge/quotes": "./src/private-bridge/quote-desk.ts"
   },
   "scripts": {
     "typecheck": "tsc",
     "abi": "node scripts/write-abi.mjs",
     "mainnet:simulate": "./scripts/simulate-mainnet.sh",
     "test:private-earn": "tsx test/private-earn.mts",
+    "test:private-bridge": "tsx test/private-bridge.mts",
     "testnet:deploy": "forge build --root ../contracts && node scripts/deploy-testnet.mjs"
   },
   "dependencies": {
