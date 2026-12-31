@@ -23,11 +23,12 @@ import {
   type Size,
 } from "../model/chain";
 import { isStepKind } from "../model/step-catalog";
-import { STEP_DRAG_TYPE } from "../panels/step-dock";
+import { STEP_DRAG_TYPE } from "../panels/step-tile";
 import { CanvasControls } from "./canvas-controls";
 import { nodeTypes, type ChainNode } from "./canvas-nodes";
 import "./canvas.css";
 import { ChainEdgeLine } from "./chain-edge";
+import { LandingMark } from "./landing-mark";
 import { toGraph } from "./to-graph";
 import { useElementSize } from "./use-element-size";
 import { useGlide } from "./use-glide";
@@ -36,7 +37,7 @@ const edgeTypes = { chain: ChainEdgeLine };
 const MINIMUM_ZOOM = 0.4;
 const READABLE_ZOOM = 0.8;
 const FIT_PADDING = 20;
-const DOCK_HEIGHT = 116;
+const CONTROLS_HEIGHT = 56;
 const FIT_MS = 500;
 const REMOVAL_KEYS: ReadonlySet<string> = new Set(["Backspace", "Delete"]);
 
@@ -50,10 +51,11 @@ function ChainCanvas({ size }: { size: Size }) {
   const { screenToFlowPosition, setViewport } = useReactFlow();
   const reduced = useReducedMotion();
   const [heldId, setHeldId] = useState<string | null>(null);
+  const [landing, setLanding] = useState<number | null>(null);
 
   const arrangement = chooseArrangement(size.width);
   const targets = { ...arrangeChain(chainIds(steps), arrangement), ...moved };
-  const openView = { ...size, height: size.height - DOCK_HEIGHT };
+  const openView = { ...size, height: size.height - CONTROLS_HEIGHT };
   const { points, place } = useGlide(targets, heldId);
 
   function fit(duration: number, smallest: number) {
@@ -103,13 +105,29 @@ function ChainCanvas({ size }: { size: Size }) {
     removeStep(id);
   }
 
-  function dropFromPalette(event: DragEvent) {
+  function slotUnder(event: DragEvent): number {
+    const pointer = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+    const topLeft = { x: pointer.x - STEP_SIZE.width / 2, y: pointer.y - STEP_SIZE.height / 2 };
+    return slotAt(topLeft, arrangement, steps.length) ?? steps.length;
+  }
+
+  function carryOver(event: DragEvent) {
+    if (!event.dataTransfer.types.includes(STEP_DRAG_TYPE)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    setLanding(slotUnder(event));
+  }
+
+  function carryAway(event: DragEvent) {
+    if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) setLanding(null);
+  }
+
+  function dropFromTray(event: DragEvent) {
+    setLanding(null);
     const kind = event.dataTransfer.getData(STEP_DRAG_TYPE);
     if (!isStepKind(kind)) return;
     event.preventDefault();
-    const pointer = screenToFlowPosition({ x: event.clientX, y: event.clientY });
-    const topLeft = { x: pointer.x - STEP_SIZE.width / 2, y: pointer.y - STEP_SIZE.height / 2 };
-    addStep(kind, slotAt(topLeft, arrangement, steps.length) ?? undefined);
+    addStep(kind, slotUnder(event));
   }
 
   return (
@@ -119,11 +137,9 @@ function ChainCanvas({ size }: { size: Size }) {
       edgeTypes={edgeTypes}
       onNodesChange={applyChanges}
       onInit={() => fit(0, READABLE_ZOOM)}
-      onDragOver={(event) => {
-        event.preventDefault();
-        event.dataTransfer.dropEffect = "copy";
-      }}
-      onDrop={dropFromPalette}
+      onDragOver={carryOver}
+      onDragLeave={carryAway}
+      onDrop={dropFromTray}
       nodesConnectable={false}
       elevateNodesOnSelect={false}
       onKeyDown={removeWithKeyboard}
@@ -138,6 +154,7 @@ function ChainCanvas({ size }: { size: Size }) {
       aria-label="Flow canvas"
     >
       <Background variant={BackgroundVariant.Dots} gap={22} size={1.5} color="var(--color-dot)" />
+      {landing !== null && <LandingMark slot={landing} arrangement={arrangement} />}
       <CanvasControls onFit={() => fit(FIT_MS, MINIMUM_ZOOM)} />
     </ReactFlow>
   );

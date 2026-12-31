@@ -26,7 +26,7 @@ export function CanvasControls({ onFit }: { onFit: () => void }) {
   const tidy = useBuilderStore((state) => state.tidy);
   const untidy = useBuilderStore((state) => Object.keys(state.moved).length > 0);
   return (
-    <Panel position="center-right" className="flex flex-col gap-1.5">
+    <Panel position="bottom-right" className="flex gap-1.5">
       <ControlButton label="Zoom in" onClick={() => void zoomIn({ duration: ZOOM_MS })}>
         <PlusIcon size={16} />
       </ControlButton>

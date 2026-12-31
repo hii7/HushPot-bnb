@@ -68,6 +68,11 @@ export function slotAt(topLeft: Point, arrangement: Arrangement, lastSlot: numbe
   return Math.min(Math.max(slot, 0), lastSlot);
 }
 
+export function landingAt(slot: number, arrangement: Arrangement): Point {
+  const { stepLane } = FRAMES[arrangement];
+  return { x: stepLane.x, y: stepLane.y + slot * ROW_PITCH - ROW_GAP / 2 };
+}
+
 function centreOf(id: string, points: Record<string, Point>): Point {
   const { width, height } = sizeOf(id);
   const { x, y } = points[id] ?? { x: 0, y: 0 };
