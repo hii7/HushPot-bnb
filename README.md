@@ -150,7 +150,7 @@ Drop the Private Earn card on the canvas. It deposits USDT into Aave through Pri
 
 | Question | Where to see it |
 | --- | --- |
-| Does it work? | [Live demo](https://hushpot-zama.vercel.app), and a [run on BSC testnet](https://testnet.bscscan.com/tx/0x83998a50fbfe4cc6f36b32992d422649f6158487e809a9b000a341456a0a8812) that an AI agent started through MCP. |
+| Does it work? | [Live demo](https://hushpot-zama.vercel.app), and a [run on BSC testnet](https://testnet.bscscan.com/tx/0x511de338e84fe418f4e062912527ff0b7d2589e39365f0fa3da1c5cacbed314e) that an AI agent started through MCP. |
 | Is confidentiality at the heart of it? | Limits, pot, requested amounts and payments are all encrypted `euint64` values, and the key to each strategy is an encrypted `euint256`. The contract compares and moves amounts without decrypting. See [Zama Integration](#zama-integration). |
 | Can others copy my strategy? | Not before it runs. The contract holds an encrypted copy and a fingerprint, and the key to it is a Zama ciphertext. See [How a strategy stays private](#how-a-strategy-stays-private). |
 | What is new? | An agent that can pay people but cannot read what they earn. A bill above the cap looks the same to the agent as one within it, so it cannot probe for your limit. |
@@ -498,16 +498,20 @@ Husky runs lint and type checks before each commit. GitHub Actions runs lint, ty
 
 ### On BSC testnet
 
-The flows below used the first version of the contract, which encrypted amounts but did not seal strategies yet. The last row is the current contract.
+The first three rows used the first version of the contract, which encrypted amounts but did not seal strategies yet. The others use the current one.
 
 | Date (UTC) | Step | Transaction |
 | --- | --- | --- |
 | 30 December 2026 | HushPot contract deployed | [`0x46aa158a…bcb233`](https://testnet.bscscan.com/tx/0x46aa158ade0c28b264d402ee6eed520492ef98cc1f732e526d76a5dff5bcb233) |
 | 30 December 2026 | The pot of flow 1 is filled with an encrypted amount | [`0x495ba415…4417a`](https://testnet.bscscan.com/tx/0x495ba41538bfd83b36340c6f933b713eae1201b5e137db1feabaf69bb1d4417a) |
 | 31 December 2026, 03:21 | Claude Code runs flow 2 through MCP and the local signer | [`0x83998a50…a8812`](https://testnet.bscscan.com/tx/0x83998a50fbfe4cc6f36b32992d422649f6158487e809a9b000a341456a0a8812) |
-| 31 December 2026 | HushPot contract with private strategies deployed | [`0xe4674580…4ea14d7f`](https://testnet.bscscan.com/tx/0xe46745800d8c3329f6cd731515a3f014082148b2ff4b465829f718438ea14d7f) |
+| 31 December 2026, 08:25 | HushPot contract with private strategies deployed | [`0xe4674580…4ea14d7f`](https://testnet.bscscan.com/tx/0xe46745800d8c3329f6cd731515a3f014082148b2ff4b465829f718438ea14d7f) |
+| 31 December 2026, 08:39 | A sealed strategy is published and its pot filled, in one MetaMask confirmation | [`0xbaf9b6fd…fe3b1`](https://testnet.bscscan.com/tx/0xbaf9b6fdfd64ae83371d433b4bc49874a771a867eab63ba8a94ff9a8210fe3b1) |
+| 31 December 2026, 08:44 | The agent runs that strategy through MCP and the local signer | [`0x511de338…d314e`](https://testnet.bscscan.com/tx/0x511de338e84fe418f4e062912527ff0b7d2589e39365f0fa3da1c5cacbed314e) |
 
-In that run the agent entered a bill of 401, one above the cap. Nothing it received showed the salary, the cap or the result. A second run in the same period was refused.
+The published transaction names no recipient and no agent wallet. Before the approval, and for a swapped recipient or a second run, the agent was refused. The receipt showed both payments in full.
+
+In the earlier run of flow 2 the agent entered a bill of 401, one above the cap. Nothing it received showed the salary, the cap or the result. A second run in the same period was refused.
 
 ### Rules enforced by the contract
 

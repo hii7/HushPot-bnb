@@ -22,6 +22,9 @@ All contracts are on BSC testnet, chain 97. They are not audited, and their sour
 | Withdraw or revoke | Yes | No | No |
 | Read an encrypted amount | Yes | No | Recipients and the accountant, for payments |
 
-## A run on testnet
+## A sealed strategy on testnet
 
-On 31 December 2026 an AI agent ran a flow through its MCP server. It used the previous version of the contract, before strategies were sealed: [`0x83998a50…a8812`](https://testnet.bscscan.com/tx/0x83998a50fbfe4cc6f36b32992d422649f6158487e809a9b000a341456a0a8812).
+On 31 December 2026 a sealed strategy was published and run on BSC testnet:
+
+- **Published**, with its pot filled in the same transaction: [`0xbaf9b6fd…fe3b1`](https://testnet.bscscan.com/tx/0xbaf9b6fdfd64ae83371d433b4bc49874a771a867eab63ba8a94ff9a8210fe3b1). It names no recipient and no agent wallet.
+- **Run by an AI agent** through its MCP server: [`0x511de338…d314e`](https://testnet.bscscan.com/tx/0x511de338e84fe418f4e062912527ff0b7d2589e39365f0fa3da1c5cacbed314e). From here on the wallets are public, and the amounts are not.
