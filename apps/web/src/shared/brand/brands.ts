@@ -10,7 +10,9 @@ import mcp from "./logos/mcp.svg";
 import near from "./logos/near.svg";
 import opencode from "./logos/opencode.svg";
 import pancakeswap from "./logos/pancakeswap.svg";
+import privacyPools from "./logos/privacy-pools.svg";
 import usdc from "./logos/usdc.svg";
+import usdt from "./logos/usdt.svg";
 import windsurf from "./logos/windsurf.svg";
 import zama from "./logos/zama.png";
 
@@ -25,7 +27,9 @@ export type BrandName =
   | "near"
   | "opencode"
   | "pancakeswap"
+  | "privacy-pools"
   | "usdc"
+  | "usdt"
   | "windsurf"
   | "zama";
 
@@ -42,7 +46,9 @@ export const BRANDS: Record<BrandName, Brand> = {
   near: { label: "NEAR Intents", logo: near, fillsFrame: false },
   opencode: { label: "OpenCode", logo: opencode, fillsFrame: false },
   pancakeswap: { label: "PancakeSwap", logo: pancakeswap, fillsFrame: false },
+  "privacy-pools": { label: "Privacy Pools", logo: privacyPools, fillsFrame: false },
   usdc: { label: "USDC", logo: usdc, fillsFrame: true },
+  usdt: { label: "USDT", logo: usdt, fillsFrame: true },
   windsurf: { label: "Windsurf", logo: windsurf, fillsFrame: false },
   zama: { label: "Zama", logo: zama, fillsFrame: true },
 };
@@ -57,11 +63,11 @@ export const CHAIN_BRANDS: Record<BridgeChain, BrandName> = {
 
 export const AGENT_BRANDS: readonly BrandName[] = ["claude", "cursor", "opencode", "windsurf"];
 
-export type StepBrand = { brand: BrandName | "hushpot"; label: string; surface: string; tint: string; accent: string };
+export type StepBrand = { brand: BrandName | "hushpot"; label: string; privacy: BrandName; surface: string; tint: string; accent: string };
 
 export const STEP_BRANDS: Record<StepKind, StepBrand> = {
-  pay: { brand: "zama", label: "Zama", surface: "bg-pay", tint: "var(--color-pay)", accent: "#d99a00" },
-  swap: { brand: "pancakeswap", label: "PancakeSwap", surface: "bg-swap", tint: "var(--color-swap)", accent: "#17a2b3" },
-  yield: { brand: "hushpot", label: "Preview vault", surface: "bg-earn", tint: "var(--color-earn)", accent: "#e07a2f" },
-  bridge: { brand: "near", label: "NEAR Intents", surface: "bg-bridge", tint: "var(--color-bridge)", accent: "#12a066" },
+  pay: { brand: "zama", label: "Zama", privacy: "zama", surface: "bg-pay", tint: "var(--color-pay)", accent: "#d99a00" },
+  swap: { brand: "pancakeswap", label: "PancakeSwap", privacy: "zama", surface: "bg-swap", tint: "var(--color-swap)", accent: "#17a2b3" },
+  yield: { brand: "hushpot", label: "Preview vault", privacy: "zama", surface: "bg-earn", tint: "var(--color-earn)", accent: "#e07a2f" },
+  bridge: { brand: "near", label: "NEAR Intents", privacy: "near", surface: "bg-bridge", tint: "var(--color-bridge)", accent: "#12a066" },
 };
