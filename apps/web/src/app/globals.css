@@ -106,6 +106,17 @@
   padding-inline: clamp(1.25rem, 4vw, 3rem);
 }
 
+@page receipt {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  body:has(> [data-print-sheet]) > :not([data-print-sheet]) {
+    display: none;
+  }
+}
+
 @layer base {
   html {
     color-scheme: light;
