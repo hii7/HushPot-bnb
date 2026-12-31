@@ -3,6 +3,7 @@ import { STEP_TRAITS, type AmountRule, type Step } from "./step";
 export type Viewer = "public" | "agent" | "recipient" | "accountant" | "owner";
 
 export type PrivateField =
+  | "strategy"
   | "addresses"
   | "timing"
   | "wrap-amount"
@@ -32,6 +33,14 @@ const PAYMENT: Record<Viewer, Access> = {
   owner: "visible",
 };
 
+const BEFORE_A_RUN: Record<Viewer, Access> = {
+  public: "hidden",
+  agent: "visible",
+  recipient: "hidden",
+  accountant: "hidden",
+  owner: "visible",
+};
+
 const OWNER_ONLY: Record<Viewer, Access> = {
   public: "hidden",
   agent: "hidden",
@@ -41,6 +50,7 @@ const OWNER_ONLY: Record<Viewer, Access> = {
 };
 
 export const VISIBILITY: Record<PrivateField, Record<Viewer, Access>> = {
+  strategy: BEFORE_A_RUN,
   addresses: EVERYONE,
   timing: EVERYONE,
   "wrap-amount": EVERYONE,

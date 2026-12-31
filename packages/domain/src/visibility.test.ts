@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { accessToPaid, accessToRequested } from "./visibility";
+import { accessFor, accessToPaid, accessToRequested, VIEWERS } from "./visibility";
+
+describe("strategy visibility", () => {
+  it("opens a waiting strategy only to the owner and the agent", () => {
+    expect(VIEWERS.filter((viewer) => accessFor(viewer, "strategy") !== "hidden")).toEqual(["agent", "owner"]);
+  });
+
+  it("admits that a run shows its wallets", () => {
+    expect(accessFor("public", "addresses")).toBe("visible");
+  });
+});
 
 describe("step visibility", () => {
   it("keeps salaries from the public and the agent", () => {

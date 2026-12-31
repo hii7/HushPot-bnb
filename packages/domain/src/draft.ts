@@ -58,7 +58,7 @@ export function isPublishable(issues: readonly DraftIssue[]): boolean {
 
 export type FlowOrigin = { owner: Address; agent: Address; createdAt: number };
 
-export function openFlow(draft: FlowDraft, { owner, agent, createdAt }: FlowOrigin): Omit<OpenFlow, "id"> {
+export function openFlow(draft: FlowDraft, { owner, agent, createdAt }: FlowOrigin): Omit<OpenFlow, "id" | "strategyKey"> {
   return {
     name: draft.name.trim(),
     owner,

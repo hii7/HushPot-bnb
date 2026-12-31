@@ -20,7 +20,14 @@ export type Flow = {
   intervalDays: number;
   approved: boolean;
   lastRunAt: number | null;
+  strategyKey: string;
 };
+
+export type SealedFlow = { id: number; owner: Address; canOpen: boolean };
+
+export function isSealedFlow(flow: Flow | SealedFlow): flow is SealedFlow {
+  return "canOpen" in flow;
+}
 
 export type OpenFlow = Omit<Flow, "steps" | "pot"> & { steps: Step[]; pot: bigint };
 

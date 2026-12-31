@@ -25,6 +25,7 @@ const flow: OpenFlow = {
   intervalDays: 30,
   approved: true,
   lastRunAt: null,
+  strategyKey: "0x",
 };
 
 const bill = (amount: bigint, recipient: Address = supplier) => [{ stepId: "bill", amount, recipient }];
