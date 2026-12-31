@@ -1,13 +1,12 @@
-import type { Address } from "@hushpot/domain";
+import type { Address, Flow } from "@hushpot/domain";
 import type { ZamaSDK } from "@zama-fhe/sdk";
 import { encodeFunctionData, type Hex, type PublicClient } from "viem";
 import { hushPotAbi } from "../abi/hush-pot";
 import type { Deployment } from "../deployments";
+import { describeStrategy } from "../flow-mapper";
 import { describeFheChain, isLocal } from "../fhe-chain";
 
 export type UnsignedRun = { chainId: number; to: Address; data: Hex; value: "0x0" };
-
-export type RunRequest = { flowId: number; agent: Address; targets: readonly Address[]; amounts: readonly bigint[] };
 
 export class RunEncoder {
   private sdk: Promise<ZamaSDK> | null = null;
@@ -17,12 +16,13 @@ export class RunEncoder {
     private readonly reader: PublicClient,
   ) {}
 
-  async encode({ flowId, agent, targets, amounts }: RunRequest): Promise<UnsignedRun> {
-    const { handles, proof } = await this.seal(amounts, agent);
+  async encode(flow: Flow, amounts: readonly bigint[]): Promise<UnsignedRun> {
+    const { handles, proof } = await this.seal(amounts, flow.agent);
+    const strategy = describeStrategy(flow, flow.strategyKey, this.deployment);
     return {
       chainId: this.deployment.chainId,
       to: this.deployment.hushPot,
-      data: encodeFunctionData({ abi: hushPotAbi, functionName: "run", args: [BigInt(flowId), targets, handles, proof] }),
+      data: encodeFunctionData({ abi: hushPotAbi, functionName: "run", args: [BigInt(flow.id), strategy, handles, proof] }),
       value: "0x0",
     };
   }

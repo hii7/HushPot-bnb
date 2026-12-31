@@ -1,3 +1,4 @@
+import { describeAgentConnection } from "@hushpot/application";
 import { STEP_TRAITS, type Flow } from "@hushpot/domain";
 import type { Deployment } from "../deployments";
 import { stepTarget } from "../flow-mapper";
@@ -5,7 +6,7 @@ import { stepTarget } from "../flow-mapper";
 const DATE_LENGTH = 10;
 
 export function writeSkillDocument(flow: Flow, origin: string, deployment: Deployment): string {
-  const url = `${origin}/api/mcp/${flow.id}`;
+  const { url } = describeAgentConnection(origin, flow);
   const steps = flow.steps.map((step, index) => {
     const amount = step.rule === "fixed" ? "amount is private and fixed" : "you enter the amount";
     return `${index + 1}. ${STEP_TRAITS[step.kind].title} to \`${stepTarget(step, deployment)}\`, ${amount}`;
@@ -18,6 +19,8 @@ description: Run HushPot payment flow ${flow.id} on ${deployment.chainName} afte
 # HushPot flow ${flow.id}
 
 MCP server: ${url}
+
+This URL opens a private strategy. Keep it out of shared chats, public files and commits.
 
 ## Steps
 
@@ -35,7 +38,7 @@ The flow ends on ${new Date(flow.expiresAt).toISOString().slice(0, DATE_LENGTH)}
 
 ## Rules the contract enforces
 
-- A different recipient cancels the whole run.
+- Any change to a recipient, a step or the schedule cancels the whole run.
 - An amount above the private limit pays 0. You are not told, so never guess a limit by trying amounts.
 - Every run needs a new approval from the owner.
 

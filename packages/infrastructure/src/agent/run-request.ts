@@ -1,4 +1,4 @@
-import { isAddress, isSameAddress, parseAmount, type Address, type Flow } from "@hushpot/domain";
+import { isAddress, isSameAddress, parseAmount, type Flow } from "@hushpot/domain";
 import type { Deployment } from "../deployments";
 import { stepTarget } from "../flow-mapper";
 
@@ -7,7 +7,7 @@ export type RunClaim = {
   amounts: readonly { step: number; amount: string }[];
 };
 
-export type CheckedRun = { targets: Address[]; amounts: bigint[] };
+export type CheckedRun = { amounts: bigint[] };
 
 export function checkRun(flow: Flow, claim: RunClaim, deployment: Deployment): CheckedRun | { problem: string } {
   const targets = flow.steps.map((step) => stepTarget(step, deployment));
@@ -36,5 +36,5 @@ export function checkRun(flow: Flow, claim: RunClaim, deployment: Deployment): C
     amounts.push(amount);
   }
   if (claim.amounts.length !== amounts.length) return { problem: "One of the amounts names a step this flow does not have." };
-  return { targets, amounts };
+  return { amounts };
 }

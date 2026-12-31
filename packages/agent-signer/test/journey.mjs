@@ -9,7 +9,9 @@ import { createWalletClient, encodeAbiParameters, encodeFunctionData, http, pars
 import { privateKeyToAccount } from "viem/accounts";
 
 register();
-const { createReader, describeChain, hushPotAbi } = await import("@hushpot/infrastructure/agent");
+const { createReader, createStrategyKey, describeChain, hashStrategy, hushPotAbi, saltFrom, sealStrategy } = await import(
+  "@hushpot/infrastructure/agent"
+);
 const { openOwnerSdk } = await import("./owner-sdk.ts");
 
 const deployment = JSON.parse(process.env.NEXT_PUBLIC_HUSHPOT_DEPLOYMENT);
@@ -114,24 +116,58 @@ try {
   await send(deployment.privateUsdc, usdcAbi, "wrap", [owner.address, 10_000n * USDC]);
 
   const sdk = await openOwnerSdk(deployment, reader, wallet);
-  const seal = (amounts, contractAddress) =>
-    sdk.encrypt({ values: amounts.map((value) => ({ value, type: "euint64" })), contractAddress, userAddress: owner.address });
-  const limits = await seal([SALARY, CAP], deployment.hushPot);
-  const steps = [
-    { action: 0, rule: 0, target: budi, limit: limits.encryptedValues[0] },
-    { action: 0, rule: 1, target: store, limit: limits.encryptedValues[1] },
-  ];
+  const encrypt = (values, contractAddress) => sdk.encrypt({ values, contractAddress, userAddress: owner.address });
+  const amounts = (values) => values.map((value) => ({ value, type: "euint64" }));
+  const strategyKey = createStrategyKey();
+  const sealed = await encrypt([{ value: BigInt(strategyKey), type: "euint256" }, ...amounts([SALARY, CAP, 0n, 0n, 0n])], deployment.hushPot);
   const { timestamp } = await reader.getBlock();
+  const strategy = {
+    agent,
+    accountant: "0x0000000000000000000000000000000000000000",
+    expiresAt: Number(timestamp) + 86_400 * 90,
+    interval: 0,
+    steps: [
+      { action: 0, rule: 0, target: budi },
+      { action: 0, rule: 1, target: store },
+    ],
+    salt: saltFrom(strategyKey),
+  };
+  const oneStep = await sealStrategy({ ...strategy, steps: strategy.steps.slice(1) }, strategyKey);
+  assert.equal(oneStep.length, (await sealStrategy(strategy, strategyKey)).length);
+  const [sealedKey, ...limits] = sealed.encryptedValues;
   const created = await send(deployment.hushPot, hushPotAbi, "createFlow", [
-    agent, "0x0000000000000000000000000000000000000000", Number(timestamp) + 86_400 * 90, 0, steps, limits.inputProof,
+    hashStrategy(strategy), await sealStrategy(strategy, strategyKey), sealedKey, limits, sealed.inputProof,
   ]);
   const flowId = parseEventLogs({ abi: hushPotAbi, eventName: "FlowCreated", logs: created.logs })[0].args.flowId;
-  const funding = await seal([POT], deployment.privateUsdc);
+  const funding = await encrypt(amounts([POT]), deployment.privateUsdc);
   await send(deployment.privateUsdc, usdcAbi, "confidentialTransferAndCall", [
     deployment.hushPot, funding.encryptedValues[0], funding.inputProof, encodeAbiParameters([{ type: "uint256" }], [flowId]),
   ]);
 
-  const url = `${base}/api/mcp/${flowId}`;
+  const keyInUrl = strategyKey.slice(2);
+  const url = `${base}/api/mcp/${flowId}/${keyInUrl}`;
+  const hidden = [agent, budi, store].map((address) => address.slice(2).toLowerCase());
+  const mentions = (text) => hidden.some((address) => text.toLowerCase().includes(address));
+  const calldata = (await reader.getTransaction({ hash: created.transactionHash })).input;
+  const readOnChain = JSON.stringify(
+    [created.logs, await reader.readContract({ address: deployment.hushPot, abi: hushPotAbi, functionName: "getFlow", args: [flowId] })],
+    (_, value) => (typeof value === "bigint" ? value.toString() : value),
+  );
+  assert.ok(!mentions(calldata) && !mentions(readOnChain));
+  pass("the published transaction, events and storage name no wallet of the strategy");
+
+  const wrongKey = createStrategyKey().slice(2);
+  for (const guess of [`${flowId}/${wrongKey}`, `${flowId}/${"0".repeat(64)}`, `${flowId}/short`, `999/${keyInUrl}`, `nonsense/${keyInUrl}`]) {
+    for (const tool of ["preview", "status"]) {
+      const answer = await callTool(`${base}/api/mcp/${guess}`, tool);
+      assert.ok(answer.failed && !mentions(answer.text), answer.text);
+    }
+    const skill = await fetch(`${base}/api/mcp/${guess}/SKILL.md`);
+    assert.equal(skill.status, 404);
+    assert.ok(!mentions(await skill.text()));
+  }
+  assert.equal((await fetch(`${base}/api/mcp/${flowId}`, { method: "POST" })).status, 404);
+  pass("a guessed or shortened URL opens nothing");
   const claim = (amount, recipient = store) => ({ recipients: [budi, recipient], amounts: [{ step: 2, amount }] });
 
   const listed = await fetch(url, {
@@ -198,15 +234,10 @@ try {
   pass("salary was paid in full, the bill above the cap paid 0");
 
   const flow = await reader.readContract({ address: deployment.hushPot, abi: hushPotAbi, functionName: "getFlow", args: [flowId] });
-  const stored = await reader.readContract({ address: deployment.hushPot, abi: hushPotAbi, functionName: "getSteps", args: [flowId] });
-  const secrets = ["1234", "1,234", "5678", "5,678", "4444", flow.pot, ...stored.map((step) => step.limit), ...run.paid, readFileSync(keyFile, "utf8").trim()];
+  const secrets = ["1234", "1,234", "5678", "5,678", "4444", flow.pot, ...flow.limits, flow.strategyKey, ...run.paid, readFileSync(keyFile, "utf8").trim()];
   const spoken = seen.join("\n").replaceAll(/0x[0-9a-f]{100,}/g, "").replaceAll("567", "");
   for (const secret of secrets) assert.ok(!spoken.includes(secret), `leaked ${String(secret).slice(0, 12)}`);
   pass("no salary, pot, sealed value or key in any reply");
-
-  assert.ok((await callTool(`${base}/api/mcp/999`, "preview")).failed);
-  assert.ok((await callTool(`${base}/api/mcp/nonsense`, "preview")).failed);
-  pass("unknown flows get a clear answer");
 } finally {
   signer.close();
   rmSync(home, { recursive: true, force: true });

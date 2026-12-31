@@ -1,5 +1,5 @@
 import type { AmountOpener, FlowReader, RunReader } from "@hushpot/application";
-import { findRunBlock, nextRunAt, STEP_TRAITS, type Flow, type RunBlock, type StepProgress } from "@hushpot/domain";
+import { findRunBlock, isSealedFlow, nextRunAt, STEP_TRAITS, type Flow, type RunBlock, type StepProgress } from "@hushpot/domain";
 import type { Deployment } from "../deployments";
 import { stepTarget } from "../flow-mapper";
 import type { RunEncoder, UnsignedRun } from "./run-encoder";
@@ -7,6 +7,8 @@ import { checkRun, type RunClaim } from "./run-request";
 
 const RECENT_RUNS = 5;
 const IN_PROGRESS: readonly StepProgress[] = ["queued", "settling"];
+
+export const WRONG_URL = "This URL does not open a flow. Copy the full URL again from the HushPot app.";
 
 export type Answer<Value> = { ok: true; value: Value } | { ok: false; problem: string };
 
@@ -49,7 +51,7 @@ export class FlowAgent {
       if (blocked) return { ok: false, problem: blocked };
       const checked = checkRun(flow, claim, this.deployment);
       if ("problem" in checked) return { ok: false, problem: checked.problem };
-      const transaction = await this.encoder.encode({ flowId: flow.id, agent: flow.agent, ...checked });
+      const transaction = await this.encoder.encode(flow, checked.amounts);
       return {
         ok: true,
         value: {
@@ -86,8 +88,8 @@ export class FlowAgent {
   }
 
   private async withFlow<Value>(use: (flow: Flow) => Promise<Answer<Value>>): Promise<Answer<Value>> {
-    const flow = await this.chain.find(this.flowId);
-    return flow ? use(flow) : { ok: false, problem: `There is no flow ${this.flowId} on ${this.deployment.chainName}.` };
+    const flow = await this.chain.find(this.flowId, null);
+    return flow && !isSealedFlow(flow) ? use(flow) : { ok: false, problem: WRONG_URL };
   }
 
   private explain(flow: Flow): string | null {
