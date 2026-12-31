@@ -86,6 +86,17 @@ export class BrowserWallet implements WalletConnector {
     );
   }
 
+  async confirmsTogether(): Promise<boolean> {
+    const signer = await this.signer();
+    if (!signer.ok) return false;
+    try {
+      const { atomic } = await signer.value.getCapabilities({ chainId: this.chain.id });
+      return atomic?.status === "supported" || atomic?.status === "ready";
+    } catch {
+      return false;
+    }
+  }
+
   private async attempt(
     request: (provider: EIP1193Provider) => Promise<unknown>,
   ): Promise<Result<WalletSession, WalletFailure>> {

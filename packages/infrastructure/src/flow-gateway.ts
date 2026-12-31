@@ -5,26 +5,37 @@ import {
   type FlowWriter,
   type FundFailure,
   type NewFlow,
+  type PublishedFlow,
+  type PublishStage,
   type Result,
   type RunFailure,
 } from "@hushpot/application";
-import { stepRecipient, type Flow, type Run, type SealedStep, type StepInput } from "@hushpot/domain";
-import { encodeAbiParameters, parseEventLogs, type Hex, type PublicClient } from "viem";
+import { stepRecipient, type Address, type Flow, type Run, type SealedStep, type StepInput } from "@hushpot/domain";
+import { encodeAbiParameters, parseEventLogs, type Hex, type Log, type PublicClient } from "viem";
 import { confidentialWrapperAbi } from "./abi/confidential-wrapper";
 import { flowBatcherAbi } from "./abi/flow-batcher";
 import { hushPotAbi } from "./abi/hush-pot";
 import { readContractFailure, readWalletFailure } from "./contract-failure";
 import type { Deployment } from "./deployments";
 import { daysToSeconds, PAY_ACTION, ROUTE_ACTION, RULES, stepTarget, toSeconds } from "./flow-mapper";
-import type { Transactions } from "./transactions";
+import type { ContractCall, Transactions } from "./transactions";
 import type { ZamaClient } from "./zama-client";
 
 const NO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
 type Sealed = { handles: readonly Hex[]; proof: Hex };
 
+function fundingNote(flowId: number): Hex {
+  return encodeAbiParameters([{ type: "uint256" }], [BigInt(flowId)]);
+}
+
+function readCreatedId(logs: Log[]): number | null {
+  const [created] = parseEventLogs({ abi: hushPotAbi, eventName: "FlowCreated", logs });
+  return created ? Number(created.args.flowId) : null;
+}
+
 export class FlowGateway implements FlowWriter {
-  private sealedLimits: { key: string; sealed: Sealed } | null = null;
+  private readonly sealedAmounts = new Map<Address, { key: string; sealed: Promise<Result<Sealed, FlowFailure>> }>();
 
   constructor(
     private readonly deployment: Deployment,
@@ -36,6 +47,7 @@ export class FlowGateway implements FlowWriter {
   async rehearse(flow: NewFlow): Promise<Result<bigint, FlowFailure>> {
     const args = await this.describe(flow);
     if (!args.ok) return args;
+    void this.sealPot(flow);
     try {
       const call = { address: this.deployment.hushPot, abi: hushPotAbi, functionName: "createFlow" as const };
       const [gas, price] = await Promise.all([
@@ -48,14 +60,36 @@ export class FlowGateway implements FlowWriter {
     }
   }
 
-  async create(flow: NewFlow, onSealed: () => void): Promise<Result<number, FlowFailure>> {
+  async publish(
+    flow: NewFlow,
+    approveFirstRun: boolean,
+    onStage: (stage: PublishStage) => void,
+  ): Promise<Result<PublishedFlow, FundFailure>> {
+    onStage("encrypting");
     const args = await this.describe(flow);
     if (!args.ok) return args;
-    onSealed();
+    const pot = await this.sealPot(flow);
+    if (!pot.ok) return pot;
+    const covered = await this.canCover(flow);
+    if (!covered.ok) return covered;
+
+    this.sealedAmounts.clear();
+    onStage("confirming-once");
+    const together = await this.publishTogether(args.value, pot.value, approveFirstRun);
+    if (together.ok || together.error !== "separately") return together as Result<PublishedFlow, FundFailure>;
+
+    onStage("creating");
     const receipt = await this.call<FlowFailure>("createFlow", args.value);
     if (!receipt.ok) return receipt;
-    const [created] = parseEventLogs({ abi: hushPotAbi, eventName: "FlowCreated", logs: receipt.value.logs });
-    return created ? succeed(Number(created.args.flowId)) : fail("unavailable");
+    const flowId = readCreatedId(receipt.value.logs);
+    if (flowId === null) return fail("unavailable");
+    onStage("funding");
+    const funded = await this.transactions.send<FundFailure>(this.fundCall(flowId, pot.value));
+    if (funded.ok && approveFirstRun) {
+      onStage("approving");
+      await this.approve(flowId);
+    }
+    return succeed({ flowId, funding: funded.ok ? succeed(null) : funded });
   }
 
   async fund(flowId: number, amount: bigint): Promise<Result<null, FundFailure>> {
@@ -63,8 +97,7 @@ export class FlowGateway implements FlowWriter {
     if (!sdk.ok) return sdk;
     try {
       const token = sdk.value.createToken(this.deployment.privateUsdc);
-      const data = encodeAbiParameters([{ type: "uint256" }], [BigInt(flowId)]);
-      const { receipt } = await token.confidentialTransferAndCall(this.deployment.hushPot, amount, data);
+      const { receipt } = await token.confidentialTransferAndCall(this.deployment.hushPot, amount, fundingNote(flowId));
       return receipt ? succeed(null) : fail("unavailable");
     } catch (error) {
       if (error instanceof Error && error.name === "InsufficientConfidentialBalanceError") return fail("insufficient-balance");
@@ -89,7 +122,7 @@ export class FlowGateway implements FlowWriter {
     const amounts = flow.steps.filter((step) => step.rule === "capped").map((step) => bySteps.get(step.id)?.amount);
     if (amounts.some((amount) => amount === undefined)) return fail("missing-amount");
 
-    const sealed = amounts.length > 0 ? await this.seal(amounts as bigint[], null) : succeed<Sealed>({ handles: [], proof: "0x" });
+    const sealed = amounts.length > 0 ? await this.seal(amounts as bigint[], null, this.deployment.hushPot) : succeed<Sealed>({ handles: [], proof: "0x" });
     if (!sealed.ok) return sealed;
     const targets = flow.steps.map((step) => this.statedTarget(step, bySteps.get(step.id)));
     const receipt = await this.call<RunFailure>("run", [BigInt(flow.id), targets, sealed.value.handles, sealed.value.proof]);
@@ -184,13 +217,63 @@ export class FlowGateway implements FlowWriter {
     ]);
   }
 
-  private async sealLimits({ owner, steps }: NewFlow): Promise<Result<Sealed, FlowFailure>> {
-    const limits = steps.map((step) => step.limit);
-    const key = [owner, ...limits].join();
-    if (this.sealedLimits?.key === key) return succeed(this.sealedLimits.sealed);
-    const sealed = await this.seal(limits, owner);
-    if (sealed.ok) this.sealedLimits = { key, sealed: sealed.value };
-    return sealed;
+  private sealLimits({ owner, steps }: NewFlow): Promise<Result<Sealed, FlowFailure>> {
+    return this.sealOnce(steps.map((step) => step.limit), owner, this.deployment.hushPot);
+  }
+
+  private sealPot({ owner, pot }: NewFlow): Promise<Result<Sealed, FlowFailure>> {
+    return this.sealOnce([pot], owner, this.deployment.privateUsdc);
+  }
+
+  private async sealOnce(amounts: readonly bigint[], owner: Address, contract: Address): Promise<Result<Sealed, FlowFailure>> {
+    const key = [owner, ...amounts].join();
+    const known = this.sealedAmounts.get(contract);
+    if (known?.key === key) return known.sealed;
+    const sealed = this.seal(amounts, owner, contract);
+    this.sealedAmounts.set(contract, { key, sealed });
+    const outcome = await sealed;
+    if (!outcome.ok && this.sealedAmounts.get(contract)?.sealed === sealed) this.sealedAmounts.delete(contract);
+    return outcome;
+  }
+
+  private async canCover({ owner, pot }: NewFlow): Promise<Result<null, FundFailure>> {
+    const contract = this.deployment.privateUsdc;
+    const handle = await this.reader.readContract({
+      address: contract,
+      abi: confidentialWrapperAbi,
+      functionName: "confidentialBalanceOf",
+      args: [owner],
+    });
+    const balance = await this.zama.open([{ handle, contract }]);
+    if (!balance.ok) return balance;
+    return (balance.value.get(handle) ?? 0n) < pot ? fail("insufficient-balance") : succeed(null);
+  }
+
+  private fundCall(flowId: number, { handles, proof }: Sealed): ContractCall {
+    return {
+      address: this.deployment.privateUsdc,
+      abi: confidentialWrapperAbi,
+      functionName: "confidentialTransferAndCall",
+      args: [this.deployment.hushPot, handles[0], proof, fundingNote(flowId)],
+    };
+  }
+
+  private async publishTogether(
+    args: readonly unknown[],
+    pot: Sealed,
+    approveFirstRun: boolean,
+  ): Promise<Result<PublishedFlow, FundFailure | "separately">> {
+    const hushPot = { address: this.deployment.hushPot, abi: hushPotAbi } as const;
+    const nextId = Number(await this.reader.readContract({ ...hushPot, functionName: "flowCount" })) + 1;
+    const calls: ContractCall[] = [
+      { ...hushPot, functionName: "createFlow", args },
+      this.fundCall(nextId, pot),
+      ...(approveFirstRun ? [{ ...hushPot, functionName: "approveNext", args: [BigInt(nextId)] }] : []),
+    ];
+    const logs = await this.transactions.sendTogether<FundFailure>(calls);
+    if (!logs.ok) return logs;
+    const flowId = readCreatedId(logs.value);
+    return flowId === null ? fail("unavailable") : succeed({ flowId, funding: succeed(null) });
   }
 
   private async act(functionName: string, flowId: number): Promise<Result<null, FlowFailure>> {
@@ -202,7 +285,11 @@ export class FlowGateway implements FlowWriter {
     return this.transactions.send<Failure>({ address: this.deployment.hushPot, abi: hushPotAbi, functionName, args });
   }
 
-  private async seal(amounts: readonly bigint[], sender: `0x${string}` | null): Promise<Result<Sealed, FlowFailure>> {
+  private async seal(
+    amounts: readonly bigint[],
+    sender: Address | null,
+    contractAddress: Address,
+  ): Promise<Result<Sealed, FlowFailure>> {
     const sdk = await this.zama.connect();
     if (!sdk.ok) return sdk;
     try {
@@ -210,7 +297,7 @@ export class FlowGateway implements FlowWriter {
       if (!userAddress) return fail("no-wallet");
       const { encryptedValues, inputProof } = await sdk.value.encrypt({
         values: amounts.map((value) => ({ value, type: "euint64" as const })),
-        contractAddress: this.deployment.hushPot,
+        contractAddress,
         userAddress,
       });
       return succeed({ handles: encryptedValues, proof: inputProof });

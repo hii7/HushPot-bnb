@@ -14,11 +14,16 @@ const CONTRACT_FAILURES: Record<string, RunFailure> = {
 };
 
 const REJECTED_CODE = 4001;
+const TOGETHER_DECLINED_CODES: ReadonlySet<number | undefined> = new Set([4200, 5700, 5710, 5740, 5750]);
 
 function chainOf(error: unknown): unknown[] {
   const links: unknown[] = [];
   for (let link = error; link && links.length < 12; link = (link as { cause?: unknown }).cause) links.push(link);
   return links;
+}
+
+export function declinedTogether(error: unknown): boolean {
+  return chainOf(error).some((link) => TOGETHER_DECLINED_CODES.has((link as { code?: number }).code));
 }
 
 export function readWalletFailure(error: unknown): WalletFailure {

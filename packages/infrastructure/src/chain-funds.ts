@@ -1,6 +1,6 @@
 import { fail, succeed, type Balances, type FeeReader, type FundsReader, type FundsWriter, type Result, type WalletFailure } from "@hushpot/application";
 import type { Address } from "@hushpot/domain";
-import type { PublicClient } from "viem";
+import { erc20Abi, type PublicClient } from "viem";
 import { confidentialWrapperAbi } from "./abi/confidential-wrapper";
 import { testUsdcAbi } from "./abi/test-usdc";
 import { readWalletFailure } from "./contract-failure";
@@ -52,7 +52,15 @@ export class ChainFunds implements FundsReader, FundsWriter, FeeReader {
     return sent.ok ? succeed(null) : sent;
   }
 
-  async makePrivate(_account: Address, amount: bigint): Promise<Result<null, WalletFailure | "insufficient-balance">> {
+  async makePrivate(account: Address, amount: bigint): Promise<Result<null, WalletFailure | "insufficient-balance">> {
+    const { usdc, privateUsdc } = this.deployment;
+    if ((await this.read(account)).publicUsdc < amount) return fail("insufficient-balance");
+    const together = await this.transactions.sendTogether([
+      { address: usdc, abi: erc20Abi, functionName: "approve", args: [privateUsdc, amount] },
+      { address: privateUsdc, abi: confidentialWrapperAbi, functionName: "wrap", args: [account, amount] },
+    ]);
+    if (together.ok) return succeed(null);
+    if (together.error !== "separately") return fail(together.error);
     const sdk = await this.zama.connect();
     if (!sdk.ok) return sdk;
     try {

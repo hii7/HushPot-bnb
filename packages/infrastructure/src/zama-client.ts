@@ -45,6 +45,7 @@ export class ZamaClient {
     const sdk = await this.connect();
     if (!sdk.ok) return sdk;
     try {
+      await sdk.value.permits.grantPermit([this.deployment.privateUsdc, this.deployment.hushPot]);
       const clear = await sdk.value.decryption.decryptValues(
         sealed.map(({ handle, contract }) => ({ encryptedValue: handle, contractAddress: contract })),
       );
