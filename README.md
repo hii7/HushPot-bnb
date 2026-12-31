@@ -213,7 +213,7 @@ HushPot is an orchestration layer for private stablecoins:
 - **One confirmation**: publishing, funding and, if you like, approving the first run are one atomic transaction in wallets that support [EIP-5792](https://eips.ethereum.org/EIPS/eip-5792). Other wallets confirm step by step.
 - **One MCP server per flow**: with a readable `SKILL.md`, commands and JSON config.
 - **Local signer**: the agent key stays on your computer, and the signer refuses anything but a HushPot run.
-- **Private receipts**: the owner and an optional accountant can open amounts. Agent and public views show what others see.
+- **Private receipts**: the owner and an optional accountant can open amounts, and save them as a PDF made in the browser. Agent and public views show what others see.
 - **Batched swap and yield**: runs from different owners share a batch, so the pool only sees a total.
 - **Private Earn**: a canvas card for Aave yield through Privacy Pools v2, signed by the owner only.
 - **Profile**: your wallet, a free test USDC faucet, and your public and private balances.
