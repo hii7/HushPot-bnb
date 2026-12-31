@@ -6,9 +6,10 @@ import { useState, type FormEvent } from "react";
 import { BrandLogo } from "@/shared/brand/brand-logo";
 import { Button } from "@/shared/ui/button";
 import { TextField } from "@/shared/ui/field";
-import { ACTIVITY_LABELS, EARN_FAILURES } from "./copy";
-import { formatUsdt } from "./format-usdt";
-import type { PrivateEarnDesk } from "./use-private-earn";
+import { EARN_FAILURES } from "@/shared/copy/failures";
+import { formatUsdt } from "@/shared/lib/format-usdt";
+import { useEarnStore } from "@/shared/stores/earn-store";
+import { ACTIVITY_LABELS } from "./copy";
 
 function findProblem(amount: bigint | null, available: bigint): string | undefined {
   if (amount === null) return "Enter an amount, such as 100";
@@ -16,7 +17,9 @@ function findProblem(amount: bigint | null, available: bigint): string | undefin
   if (amount > available) return EARN_FAILURES["insufficient-balance"];
 }
 
-export function DepositForm({ available, activity, deposit }: Pick<PrivateEarnDesk, "activity" | "deposit"> & { available: bigint }) {
+export function DepositForm({ available }: { available: bigint }) {
+  const activity = useEarnStore((state) => state.activity);
+  const deposit = useEarnStore((state) => state.deposit);
   const [input, setInput] = useState("100");
   const [submitted, setSubmitted] = useState(false);
   const amount = parseAmount(input, "USDC");

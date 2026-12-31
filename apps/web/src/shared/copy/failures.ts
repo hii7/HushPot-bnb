@@ -1,4 +1,13 @@
-import type { FlowFailure, FundFailure, PublishFailure, RunFailure, WalletFailure } from "@hushpot/application";
+import {
+  MINIMUM_EARN_DEPOSIT,
+  type EarnFailure,
+  type FlowFailure,
+  type FundFailure,
+  type PublishFailure,
+  type RunFailure,
+  type WalletFailure,
+} from "@hushpot/application";
+import { formatUsdt } from "@/shared/lib/format-usdt";
 
 export type FailureCopy = { title: string; nextStep: string };
 
@@ -80,4 +89,10 @@ export const PUBLISH_FAILURES: Record<PublishFailure, FailureCopy> = {
     title: "Something in this flow still needs fixing",
     nextStep: "Nothing was published. Go back to the canvas and fix what is marked.",
   },
+};
+
+export const EARN_FAILURES: Record<Exclude<EarnFailure, "offline">, string> = {
+  "below-minimum": `Deposit at least ${formatUsdt(MINIMUM_EARN_DEPOSIT)}`,
+  "insufficient-balance": "That is more than your test USDT",
+  unavailable: "That did not go through. Nothing moved, so you can try again",
 };

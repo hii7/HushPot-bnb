@@ -8,6 +8,8 @@ import { STEP_BRANDS } from "@/shared/brand/brands";
 import { TokenLogo } from "@/shared/brand/token-logo";
 import { Button } from "@/shared/ui/button";
 import { useBuilderStore } from "./builder-store";
+import { EARN_ID } from "./model/chain";
+import { EarnCard } from "./nodes/earn-card";
 import { WalletEmblem } from "./nodes/emblems";
 import { EmptySlot } from "./nodes/empty-slot";
 import { OutputCard, TriggerCard } from "./nodes/end-cards";
@@ -36,6 +38,7 @@ export function StepList() {
   const steps = useBuilderStore((state) => state.draft.steps);
   const agent = useBuilderStore((state) => state.draft.agent);
   const published = useBuilderStore((state) => state.published !== null);
+  const earnPlaced = useBuilderStore((state) => state.earnPlaced);
   const inspect = useBuilderStore((state) => state.inspect);
   const openPalette = () => inspect(null, "palette");
 
@@ -96,6 +99,11 @@ export function StepList() {
           </div>
         </li>
       </ol>
+      {earnPlaced && (
+        <CardButton action="Open Private Earn" disabled={published} onClick={() => inspect(EARN_ID)}>
+          <EarnCard selected={false} />
+        </CardButton>
+      )}
       <DraftSwitch />
     </div>
   );

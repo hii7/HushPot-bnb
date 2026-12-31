@@ -4,7 +4,7 @@ import { MAX_STEPS } from "@hushpot/domain";
 import clsx from "clsx";
 import { PALETTE } from "../model/step-catalog";
 import { DraftSwitch } from "./draft-switch";
-import { PrivateEarnTile } from "./private-earn-tile";
+import { EarnTile } from "./earn-tile";
 import { StepTile } from "./step-tile";
 import { usePaletteState } from "./use-palette-state";
 
@@ -33,11 +33,10 @@ export function StepTray() {
             <StepTile {...entry} disabled={full} />
           </li>
         ))}
+        <li>
+          <EarnTile />
+        </li>
       </ul>
-      <section aria-label="Outside the flow" className="grid gap-2.5 border-t border-line p-3">
-        <h3 className="text-xs text-slate">Outside the flow</h3>
-        <PrivateEarnTile />
-      </section>
       <footer className="mt-auto grid gap-2.5 p-3">
         <span aria-hidden="true" className="flex gap-1">
           {PLACES.map((place) => (

@@ -17,12 +17,16 @@ import {
   boundsOf,
   chainIds,
   chooseArrangement,
+  EARN_ID,
+  earnPoint,
   frameBounds,
   slotAt,
   STEP_SIZE,
+  type Point,
   type Size,
 } from "../model/chain";
 import { isStepKind } from "../model/step-catalog";
+import { EARN_DRAG_TYPE } from "../panels/earn-tile";
 import { STEP_DRAG_TYPE } from "../panels/step-tile";
 import { CanvasControls } from "./canvas-controls";
 import { nodeTypes, type ChainNode } from "./canvas-nodes";
@@ -45,16 +49,21 @@ function ChainCanvas({ size }: { size: Size }) {
   const { steps } = useBuilderStore((state) => state.draft);
   const selection = useBuilderStore((state) => state.selection);
   const moved = useBuilderStore((state) => state.moved);
+  const earnPlaced = useBuilderStore((state) => state.earnPlaced);
   const locked = useBuilderStore((state) => state.published !== null);
   const showsWholeFlow = useBuilderStore((state) => state.published !== null || state.preview !== null);
-  const { addStep, alignNode, placeNode, removeStep, reorderStep, select } = useBuilderStore.getState();
+  const { addStep, alignNode, placeEarn, placeNode, removeEarn, removeStep, reorderStep, select } = useBuilderStore.getState();
   const { screenToFlowPosition, setViewport } = useReactFlow();
   const reduced = useReducedMotion();
   const [heldId, setHeldId] = useState<string | null>(null);
   const [landing, setLanding] = useState<number | null>(null);
 
   const arrangement = chooseArrangement(size.width);
-  const targets = { ...arrangeChain(chainIds(steps), arrangement), ...moved };
+  const targets = {
+    ...arrangeChain(chainIds(steps), arrangement),
+    ...(earnPlaced && { [EARN_ID]: earnPoint(steps.length, arrangement) }),
+    ...moved,
+  };
   const openView = { ...size, height: size.height - CONTROLS_HEIGHT };
   const { points, place } = useGlide(targets, heldId);
 
@@ -64,7 +73,7 @@ function ChainCanvas({ size }: { size: Size }) {
   }
 
   const refit = useEffectEvent(fit);
-  useEffect(() => refit(FIT_MS, showsWholeFlow ? MINIMUM_ZOOM : READABLE_ZOOM), [steps.length, size, showsWholeFlow]);
+  useEffect(() => refit(FIT_MS, showsWholeFlow ? MINIMUM_ZOOM : READABLE_ZOOM), [steps.length, earnPlaced, size, showsWholeFlow]);
 
   function dropNode(id: string, position: { x: number; y: number }) {
     const isStep = steps.some((step) => step.id === id);
@@ -100,22 +109,28 @@ function ChainCanvas({ size }: { size: Size }) {
   function removeWithKeyboard(event: KeyboardEvent) {
     if (locked || !REMOVAL_KEYS.has(event.key) || !(event.target instanceof HTMLElement)) return;
     const id = event.target.classList.contains("react-flow__node") ? event.target.dataset.id : undefined;
-    if (!id || !steps.some((step) => step.id === id)) return;
+    if (!id || (id !== EARN_ID && !steps.some((step) => step.id === id))) return;
     event.preventDefault();
-    removeStep(id);
+    if (id === EARN_ID) removeEarn();
+    else removeStep(id);
+  }
+
+  function cornerUnder(event: DragEvent): Point {
+    const pointer = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+    return { x: pointer.x - STEP_SIZE.width / 2, y: pointer.y - STEP_SIZE.height / 2 };
   }
 
   function slotUnder(event: DragEvent): number {
-    const pointer = screenToFlowPosition({ x: event.clientX, y: event.clientY });
-    const topLeft = { x: pointer.x - STEP_SIZE.width / 2, y: pointer.y - STEP_SIZE.height / 2 };
-    return slotAt(topLeft, arrangement, steps.length) ?? steps.length;
+    return slotAt(cornerUnder(event), arrangement, steps.length) ?? steps.length;
   }
 
   function carryOver(event: DragEvent) {
-    if (!event.dataTransfer.types.includes(STEP_DRAG_TYPE)) return;
+    const { types } = event.dataTransfer;
+    const isStep = types.includes(STEP_DRAG_TYPE);
+    if (!isStep && !types.includes(EARN_DRAG_TYPE)) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
-    setLanding(slotUnder(event));
+    if (isStep) setLanding(slotUnder(event));
   }
 
   function carryAway(event: DragEvent) {
@@ -124,6 +139,11 @@ function ChainCanvas({ size }: { size: Size }) {
 
   function dropFromTray(event: DragEvent) {
     setLanding(null);
+    if (event.dataTransfer.types.includes(EARN_DRAG_TYPE)) {
+      event.preventDefault();
+      const corner = cornerUnder(event);
+      return placeEarn(slotAt(corner, arrangement, steps.length) === null ? corner : undefined);
+    }
     const kind = event.dataTransfer.getData(STEP_DRAG_TYPE);
     if (!isStepKind(kind)) return;
     event.preventDefault();
@@ -132,7 +152,7 @@ function ChainCanvas({ size }: { size: Size }) {
 
   return (
     <ReactFlow
-      {...toGraph({ steps, points, selection, heldId, locked })}
+      {...toGraph({ steps, points, selection, heldId, locked, earnPlaced })}
       nodeTypes={nodeTypes}
       edgeTypes={edgeTypes}
       onNodesChange={applyChanges}

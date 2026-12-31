@@ -3,9 +3,11 @@
 import { STEP_TRAITS } from "@hushpot/domain";
 import { PlayIcon, SealCheckIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { StepLogo } from "@/shared/brand/brand-logo";
+import { BrandLogo, StepLogo } from "@/shared/brand/brand-logo";
 import { STEP_BRANDS } from "@/shared/brand/brands";
 import { useBuilderStore } from "../builder-store";
+import { EARN_ID } from "../model/chain";
+import { EarnEditor } from "./earn-editor";
 import { FlowSettings } from "./flow-settings";
 import { PreviewPanel } from "./preview-panel";
 import { PublishedPanel } from "./published-panel";
@@ -61,6 +63,15 @@ export function usePanel(): PanelContent {
         </RoundIcon>
       ),
       body: <PreviewPanel preview={preview} />,
+    };
+  if (selection === EARN_ID)
+    return {
+      key: EARN_ID,
+      title: "Private Earn",
+      detail: "Privacy Pools and Aave",
+      surface: "bg-ok-soft",
+      emblem: <BrandLogo name="privacy-pools" size={36} />,
+      body: <EarnEditor />,
     };
   if (step) {
     const { surface, label } = STEP_BRANDS[step.kind];

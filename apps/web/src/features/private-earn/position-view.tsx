@@ -5,13 +5,15 @@ import { formatAmount } from "@hushpot/domain";
 import { FastForwardIcon, SealCheckIcon } from "@phosphor-icons/react";
 import { Button } from "@/shared/ui/button";
 import { StatusLabel } from "@/shared/ui/status-label";
+import { formatUsdt, toCents } from "@/shared/lib/format-usdt";
+import { useEarnStore } from "@/shared/stores/earn-store";
 import { ACTIVITY_LABELS } from "./copy";
-import { formatUsdt, toCents } from "./format-usdt";
-import type { PrivateEarnDesk } from "./use-private-earn";
 import { WithdrawForm } from "./withdraw-form";
 
-export function PositionView({ position, desk }: { position: EarnPosition; desk: PrivateEarnDesk }) {
-  const { activity, passReview, skipMonth } = desk;
+export function PositionView({ position }: { position: EarnPosition }) {
+  const activity = useEarnStore((state) => state.activity);
+  const passReview = useEarnStore((state) => state.passReview);
+  const skipMonth = useEarnStore((state) => state.skipMonth);
   const reviewing = position.status === "in-review";
   const earned = toCents(position.worth) - position.deposited;
 
@@ -45,7 +47,7 @@ export function PositionView({ position, desk }: { position: EarnPosition; desk:
           <Button variant="secondary" icon={<FastForwardIcon size={18} />} busy={activity !== null} onClick={skipMonth}>
             {activity === "skipping" ? ACTIVITY_LABELS.skipping : "Skip 30 days"}
           </Button>
-          <WithdrawForm {...desk} />
+          <WithdrawForm />
         </>
       )}
     </div>

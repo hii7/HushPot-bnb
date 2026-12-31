@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { useBuilderStore } from "./builder-store";
+import { EarnSlotProvider } from "./earn-slot";
 import { STARTER_DRAFT } from "./model/examples";
 import { Inspector } from "./panels/inspector";
 import { StepTray } from "./panels/step-tray";
@@ -50,7 +51,7 @@ function useFreshStartAfterPublish() {
 
 type OpenDialog = "simulation" | "publish" | "ready" | null;
 
-export function FlowBuilder() {
+export function FlowBuilder({ privateEarn }: { privateEarn: ReactNode }) {
   const wide = useWideScreen();
   const published = useBuilderStore((state) => state.published);
   const sheetOpen = useBuilderStore((state) => state.sheet !== null || state.preview !== null);
@@ -68,32 +69,34 @@ export function FlowBuilder() {
   useFreshStartAfterPublish();
 
   return (
-    <div data-theme="night" className="bg-board">
-      <div className="bg-board min-[900px]:fixed min-[900px]:inset-x-0 min-[900px]:top-16 min-[900px]:bottom-0 min-[900px]:flex min-[900px]:flex-col">
-        <div className="max-[900px]:sticky max-[900px]:top-16 max-[900px]:z-20">
-          <Toolbar busy={publishing.busy} onSimulate={() => setDialog("simulation")} onPublish={openPublish} onShowConnection={() => setDialog("ready")} />
+    <EarnSlotProvider panel={privateEarn}>
+      <div data-theme="night" className="bg-board">
+        <div className="bg-board min-[900px]:fixed min-[900px]:inset-x-0 min-[900px]:top-16 min-[900px]:bottom-0 min-[900px]:flex min-[900px]:flex-col">
+          <div className="max-[900px]:sticky max-[900px]:top-16 max-[900px]:z-20">
+            <Toolbar busy={publishing.busy} onSimulate={() => setDialog("simulation")} onPublish={openPublish} onShowConnection={() => setDialog("ready")} />
+          </div>
+          {wide !== true && (
+            <div className="-mb-28 min-h-dvh overflow-x-clip pb-28 md:-mb-20 min-[900px]:hidden">
+              <StepList />
+            </div>
+          )}
+          {wide !== false && (
+            <div className="hidden min-h-0 flex-1 min-[900px]:flex">
+              <StepTray />
+              <section aria-label="Canvas" className="relative min-w-0 flex-1">
+                {wide ? <FlowCanvas /> : <CanvasSkeleton />}
+              </section>
+              <aside aria-label="Inspector" className="mr-4 mb-4 w-72 shrink-0 overflow-y-auto min-[1360px]:w-82 rounded-[0.875rem] border border-rim/13 bg-shell">
+                <Inspector />
+              </aside>
+            </div>
+          )}
         </div>
-        {wide !== true && (
-          <div className="-mb-28 min-h-dvh overflow-x-clip pb-28 md:-mb-20 min-[900px]:hidden">
-            <StepList />
-          </div>
-        )}
-        {wide !== false && (
-          <div className="hidden min-h-0 flex-1 min-[900px]:flex">
-            <StepTray />
-            <section aria-label="Canvas" className="relative min-w-0 flex-1">
-              {wide ? <FlowCanvas /> : <CanvasSkeleton />}
-            </section>
-            <aside aria-label="Inspector" className="mr-4 mb-4 w-72 shrink-0 overflow-y-auto min-[1360px]:w-82 rounded-[0.875rem] border border-rim/13 bg-shell">
-              <Inspector />
-            </aside>
-          </div>
-        )}
+        {wide === false && sheetOpen && <MobileSheet />}
+        {dialog === "simulation" && <SimulationDialog onExport={openPublish} onClose={close} />}
+        {dialog === "publish" && <PublishDialog publishing={publishing} onClose={close} />}
+        {dialog === "ready" && published && <ReadyDialog flow={published} onClose={close} />}
       </div>
-      {wide === false && sheetOpen && <MobileSheet />}
-      {dialog === "simulation" && <SimulationDialog onExport={openPublish} onClose={close} />}
-      {dialog === "publish" && <PublishDialog publishing={publishing} onClose={close} />}
-      {dialog === "ready" && published && <ReadyDialog flow={published} onClose={close} />}
-    </div>
+    </EarnSlotProvider>
   );
 }

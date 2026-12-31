@@ -8,6 +8,7 @@ export type Side = "top" | "right" | "bottom" | "left";
 export const TRIGGER_ID = "trigger";
 export const OUTPUT_ID = "output";
 export const SLOT_ID = "slot";
+export const EARN_ID = "private-earn";
 
 export const STEP_SIZE: Size = { width: 272, height: 136 };
 export const END_SIZE: Size = { width: 216, height: 136 };
@@ -59,6 +60,13 @@ export function arrangeChain(ids: readonly string[], arrangement: Arrangement): 
     ...Object.fromEntries(middle.map((id, index) => [id, { x: stepLane.x, y: stepLane.y + index * ROW_PITCH }])),
     [OUTPUT_ID]: output(middle.length),
   };
+}
+
+export function earnPoint(stepCount: number, arrangement: Arrangement): Point {
+  const { stepLane, output } = FRAMES[arrangement];
+  const rows = Math.max(1, stepCount);
+  const below = arrangement === "lanes" ? stepLane.y + rows * ROW_PITCH : output(stepCount).y + ROW_PITCH;
+  return { x: stepLane.x, y: below + ROW_GAP };
 }
 
 export function slotAt(topLeft: Point, arrangement: Arrangement, lastSlot: number): number | null {

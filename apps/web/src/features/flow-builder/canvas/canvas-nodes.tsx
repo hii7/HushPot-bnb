@@ -5,6 +5,7 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { motion } from "motion/react";
 import { Fragment, type ReactNode } from "react";
 import type { Side } from "../model/chain";
+import { EarnCard } from "../nodes/earn-card";
 import { EmptySlot } from "../nodes/empty-slot";
 import { OutputCard, TriggerCard } from "../nodes/end-cards";
 import { StepCard } from "../nodes/step-card";
@@ -15,7 +16,9 @@ type TriggerNode = Node<Placement, "trigger">;
 type SlotNode = Node<Placement, "slot">;
 type ServerNode = Node<Placement, "server">;
 
-export type ChainNode = StepNode | TriggerNode | SlotNode | ServerNode;
+type EarnNode = Node<Placement, "earn">;
+
+export type ChainNode = StepNode | TriggerNode | SlotNode | ServerNode | EarnNode;
 
 const ANCHORS: readonly { side: Side; position: Position }[] = [
   { side: "top", position: Position.Top },
@@ -49,6 +52,11 @@ export const nodeTypes = {
   step: ({ data, selected }: NodeProps<StepNode>) => (
     <CanvasNode>
       <StepCard step={data.step} chainIndex={data.chainIndex} selected={selected} />
+    </CanvasNode>
+  ),
+  earn: ({ selected }: NodeProps<EarnNode>) => (
+    <CanvasNode>
+      <EarnCard selected={selected} />
     </CanvasNode>
   ),
   slot: () => (

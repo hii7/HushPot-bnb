@@ -2,7 +2,7 @@
 
 import { MAX_STEPS, STEP_TRAITS, type Flow, type FlowDraft, type Step, type StepKind } from "@hushpot/domain";
 import { create } from "zustand";
-import { moveItem, type Point } from "./model/chain";
+import { EARN_ID, moveItem, type Point } from "./model/chain";
 import { EMPTY_DRAFT, isUntouched, STARTER_DRAFT } from "./model/examples";
 import type { Preview } from "./model/preview";
 import type { Sheet } from "./model/sheet";
@@ -17,6 +17,7 @@ type BuilderData = {
   preview: Preview | null;
   published: Flow | null;
   sealed: number;
+  earnPlaced: boolean;
 };
 
 type BuilderActions = {
@@ -27,6 +28,8 @@ type BuilderActions = {
   reorderStep: (id: string, index: number) => void;
   placeNode: (id: string, point: Point) => void;
   alignNode: (id: string) => void;
+  placeEarn: (point?: Point) => void;
+  removeEarn: () => void;
   tidy: () => void;
   select: (id: string | null) => void;
   inspect: (id: string | null, sheet?: Sheet) => void;
@@ -52,6 +55,7 @@ function freshStart(draft: FlowDraft): BuilderData {
     preview: null,
     published: null,
     sealed: 0,
+    earnPlaced: false,
   };
 }
 
@@ -97,6 +101,16 @@ export const useBuilderStore = create<BuilderData & BuilderActions>()((set) => (
     }),
   placeNode: (id, point) => set(({ moved }) => ({ moved: { ...moved, [id]: point } })),
   alignNode: (id) => set(({ moved }) => ({ moved: without(moved, id) })),
+  placeEarn: (point) =>
+    set(({ moved }) => ({
+      earnPlaced: true,
+      moved: point ? { ...moved, [EARN_ID]: point } : moved,
+      selection: EARN_ID,
+      sheet: "inspector",
+      preview: null,
+    })),
+  removeEarn: () =>
+    set(({ moved }) => ({ earnPlaced: false, moved: without(moved, EARN_ID), selection: null, sheet: null })),
   tidy: () => set({ moved: {} }),
   select: (selection) => set({ selection, sheet: null, preview: null }),
   inspect: (selection, sheet = "inspector") => set({ selection, sheet, preview: null }),
