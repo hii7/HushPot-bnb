@@ -38,6 +38,7 @@ export function Dialog({ title, description, onClose, busy = false, media, backd
       aria-labelledby={titleId}
       aria-busy={busy}
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         if (!busy) onClose();
       }}
