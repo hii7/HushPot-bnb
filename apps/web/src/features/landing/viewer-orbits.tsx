@@ -8,11 +8,11 @@ import { OutlineTag } from "./outline-tag";
 type OrbitViewer = { name: string; chips: readonly [string, string]; Icon: Icon; place: string; hue: string };
 
 const VIEWERS: readonly OrbitViewer[] = [
-  { name: "Owner", chips: ["Every amount", "The pot and caps"], Icon: CrownSimpleIcon, place: "lg:top-[5%] lg:left-[66%]", hue: "" },
-  { name: "Agent", chips: ["The bill it typed", "No salaries"], Icon: RobotIcon, place: "lg:top-[21%] lg:left-[9%]", hue: "hue-rotate-60" },
+  { name: "Owner", chips: ["The whole strategy", "Every amount"], Icon: CrownSimpleIcon, place: "lg:top-[5%] lg:left-[66%]", hue: "" },
+  { name: "Agent", chips: ["The steps it runs", "No salaries"], Icon: RobotIcon, place: "lg:top-[21%] lg:left-[9%]", hue: "hue-rotate-60" },
   { name: "Accountant", chips: ["What was paid", "No caps"], Icon: CalculatorIcon, place: "lg:top-[41%] lg:left-[83%]", hue: "hue-rotate-90" },
   { name: "Recipient", chips: ["Their own pay", "No one else’s"], Icon: UserIcon, place: "lg:top-[74%] lg:left-[38%]", hue: "hue-rotate-30" },
-  { name: "Public", chips: ["Wallets and timing", "No amounts"], Icon: GlobeSimpleIcon, place: "lg:top-[66%] lg:left-[12%]", hue: "-hue-rotate-30" },
+  { name: "Public", chips: ["Sealed until a run", "No amounts after"], Icon: GlobeSimpleIcon, place: "lg:top-[66%] lg:left-[12%]", hue: "-hue-rotate-30" },
 ];
 
 const ORBITS = [212, 320, 428, 536] as const;
@@ -69,7 +69,7 @@ export function ViewerOrbits() {
         <div className="relative mx-auto grid max-w-[24rem] justify-items-center gap-4 px-6 text-center lg:max-w-[26rem]">
           <OutlineTag>Who sees what</OutlineTag>
           <h2 data-part="heading" className="landing-headline">Everyone sees only their part</h2>
-          <p data-part="lead" className="text-lead text-balance text-ink/70">Amounts are private. Wallets and timing stay public on BNB Chain.</p>
+          <p data-part="lead" className="text-lead text-balance text-ink/70">Your strategy is sealed until its first run. Then BNB Chain shows the wallets and the time, but not what you paid.</p>
         </div>
         <ul className="relative mt-14 grid justify-items-center gap-9 sm:grid-cols-2 lg:contents">
           {VIEWERS.map((viewer) => (

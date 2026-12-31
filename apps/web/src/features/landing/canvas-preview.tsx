@@ -10,7 +10,7 @@ export function CanvasPreview() {
     <section id="canvas" data-scene="canvas" className="overflow-x-clip bg-coal pt-20 lg:pt-0">
       <div data-part="frame" className="page-width lg:flex lg:min-h-dvh lg:flex-col lg:justify-center lg:py-6">
         <SectionHeading title="Draw it once, let the agent run it" onDark>
-          Every flow lives on one canvas. Amounts stay sealed, and the finished flow becomes one MCP URL.
+          Every strategy lives on one canvas. It is sealed when you publish it, then becomes one MCP URL.
         </SectionHeading>
         <div
           data-part="board"

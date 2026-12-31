@@ -1,7 +1,7 @@
 import { OutlineTag } from "./outline-tag";
 
 const GUARANTEES = [
-  { tag: "Recipients", title: "Wallets you lock, not wallets it picks", text: "The agent cannot add or change a recipient. If it tries a different wallet, the whole run is cancelled." },
+  { tag: "Strategy", title: "A plan nobody else can read", text: "Wallets, steps, rules and schedule are encrypted until the first run. Your agent can follow them, but if it changes one, the whole run is cancelled." },
   { tag: "Limits", title: "Caps the agent never learns", text: "A bill above your cap pays 0. Only you, the recipient and your accountant can tell." },
   { tag: "Approval", title: "One approval, one run", text: "You approve in your own wallet each time. The agent cannot approve for you or repeat a run." },
   { tag: "Exit", title: "Your pot, your way out", text: "Revoke a flow whenever you want, then withdraw everything left in its pot." },

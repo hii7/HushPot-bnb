@@ -5,6 +5,7 @@ export const SECTION_LINKS: readonly LandingLink[] = [
   { href: "#checks", label: "Checks" },
   { href: "#privacy", label: "Privacy" },
   { href: "#steps", label: "Steps" },
+  { href: "/docs", label: "Docs" },
 ];
 
 export const FOOTER_COLUMNS: readonly { title: string; links: readonly LandingLink[] }[] = [
@@ -13,15 +14,16 @@ export const FOOTER_COLUMNS: readonly { title: string; links: readonly LandingLi
     links: [
       { href: "/flows", label: "Flows" },
       { href: "/templates", label: "Templates" },
-      { href: "/funds", label: "Test funds" },
+      { href: "/profile", label: "Profile" },
       { href: "/connect", label: "Connect AI" },
     ],
   },
   {
     title: "Learn",
     links: [
+      { href: "/docs", label: "Docs" },
+      { href: "/docs/quickstart", label: "Your first private flow" },
       { href: "/privacy", label: "Public vs private" },
-      { href: "/flows/new", label: "Compose a flow" },
       { href: "https://modelcontextprotocol.io", label: "What is MCP?" },
     ],
   },
@@ -30,7 +32,7 @@ export const FOOTER_COLUMNS: readonly { title: string; links: readonly LandingLi
     links: [
       { href: "https://docs.zama.org/protocol", label: "Zama" },
       { href: "https://www.bnbchain.org", label: "BNB Chain" },
-      { href: "https://docs.near-intents.org", label: "NEAR Intents" },
+      { href: "https://docs.privacypools.com", label: "Privacy Pools" },
     ],
   },
 ];
