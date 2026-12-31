@@ -23,11 +23,12 @@ export function IssueMenu({ open, onOpenChange }: IssueMenuProps) {
   const { tone, text } = summariseIssues(issues);
   const label = <StatusLabel tone={tone}>{text}</StatusLabel>;
 
-  if (issues.length === 0) return <span role="status">{label}</span>;
+  if (issues.length === 0) return <span data-tour="draft-ready" role="status">{label}</span>;
 
   return (
     <div
-      className="relative"
+      data-tour={tone === "stop" ? "issues" : "draft-ready"}
+      className="sm:relative"
       onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && onOpenChange(false)}
       onKeyDown={(event) => event.key === "Escape" && onOpenChange(false)}
     >
@@ -47,12 +48,13 @@ export function IssueMenu({ open, onOpenChange }: IssueMenuProps) {
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={swift}
-          className="absolute top-full left-0 z-20 mt-1 w-80 max-w-[calc(100vw-2.5rem)] divide-y divide-line rounded-control border border-line bg-paper px-4 shadow-float"
+          className="absolute top-full left-5 z-20 mt-1 w-80 sm:left-0 max-w-[calc(100vw-2.5rem)] divide-y divide-line rounded-control border border-line bg-paper px-4 shadow-float"
         >
           {tone === "stop" && draft.steps.length > 0 && (
             <li>
               <button
                 type="button"
+                data-tour="fill"
                 onClick={() => {
                   onOpenChange(false);
                   void fillTestData();

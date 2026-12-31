@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { NoticeRegion } from "@/features/shell/notice-region";
 import { BottomNavigation, TopNavigation } from "@/features/shell/product-navigation";
 import { WalletSummary } from "@/features/shell/wallet-summary";
+import { Tour } from "@/features/tour/tour";
+import { PageEndTourButton, TourButton } from "@/features/tour/tour-button";
 import { Logo } from "@/shared/ui/logo";
 import { WalletSession } from "@/shared/wallet/wallet-session";
 import { ThemeSwitch } from "@/shared/ui/theme-switch";
@@ -22,16 +24,25 @@ export default function ProductLayout({ children }: { children: React.ReactNode 
           </div>
           <div className="flex items-center gap-2">
             <WalletSummary />
+            <TourButton className="hidden px-[0.6875rem] min-[1120px]:inline-flex xl:pr-3.5">
+              <span className="hidden xl:inline">Tour</span>
+            </TourButton>
             <ThemeSwitch />
           </div>
         </div>
       </header>
-      <main className="pb-28 md:pb-20">{children}</main>
+      <main className="relative pb-28 md:pb-20">
+        {children}
+        <Suspense>
+          <PageEndTourButton />
+        </Suspense>
+      </main>
       <Suspense>
         <BottomNavigation />
       </Suspense>
       <NoticeRegion />
       <WalletSession />
+      <Tour />
     </>
   );
 }

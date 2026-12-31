@@ -51,7 +51,7 @@ export function MakePrivateForm({ onStart, onConverted }: MakePrivateFormProps) 
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-4">
+    <form data-tour="make-private" onSubmit={submit} noValidate className="grid gap-4">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <TextField

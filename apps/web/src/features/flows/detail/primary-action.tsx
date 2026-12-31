@@ -7,11 +7,19 @@ import { ApproveButton } from "../ui/approve-button";
 type ActionProps = { flow: Flow; onRun: () => void };
 
 function ApproveAction({ flow }: ActionProps) {
-  return <ApproveButton flowId={flow.id} />;
+  return (
+    <div data-tour="approve">
+      <ApproveButton flowId={flow.id} />
+    </div>
+  );
 }
 
 function RunAction({ onRun }: ActionProps) {
-  return <Button onClick={onRun}>Run now</Button>;
+  return (
+    <Button data-tour="run" onClick={onRun}>
+      Run now
+    </Button>
+  );
 }
 
 function NextRunDate({ flow }: ActionProps) {

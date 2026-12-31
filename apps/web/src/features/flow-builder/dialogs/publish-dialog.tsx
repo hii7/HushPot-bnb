@@ -41,7 +41,7 @@ export function PublishDialog({ publishing, onClose }: { publishing: Publishing;
           <Button variant="quiet" onClick={onClose} disabled={busy}>
             Keep editing
           </Button>
-          <Button onClick={confirm} busy={busy}>
+          <Button data-tour="publish-confirm" onClick={confirm} busy={busy}>
             {busy ? "Exporting" : "Export MCP"}
           </Button>
         </>

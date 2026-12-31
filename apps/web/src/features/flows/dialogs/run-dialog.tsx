@@ -69,13 +69,13 @@ export function RunDialog({ flow, onClose }: FlowDialogProps) {
           <Button variant="quiet" onClick={onClose} disabled={busy}>
             Cancel
           </Button>
-          <Button type="submit" form={FORM_ID} busy={busy}>
+          <Button data-tour="run-confirm" type="submit" form={FORM_ID} busy={busy}>
             {busy ? "Encrypting" : "Run now"}
           </Button>
         </>
       }
     >
-      <form id={FORM_ID} onSubmit={submit} noValidate className="grid gap-4 pt-1">
+      <form data-tour="run-form" id={FORM_ID} onSubmit={submit} noValidate className="grid gap-4 pt-1">
         <fieldset disabled={busy} className="min-w-0">
           <legend className="sr-only">Amounts and recipients</legend>
           <ol className="grid gap-2">

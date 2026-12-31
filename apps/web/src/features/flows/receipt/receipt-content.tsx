@@ -34,7 +34,7 @@ export function ReceiptContent({ flow, run }: { flow: Flow; run: Run }) {
         <BackLink href={`/flows/${flow.id}`}>{flow.name}</BackLink>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-headline">Receipt for run {run.id}</h1>
-          <Button variant="secondary" icon={<FilePdfIcon size={18} />} busy={opening || printing} onClick={openAndSave}>
+          <Button data-tour="save-pdf" variant="secondary" icon={<FilePdfIcon size={18} />} busy={opening || printing} onClick={openAndSave}>
             Save as PDF
           </Button>
         </div>

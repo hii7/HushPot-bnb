@@ -18,11 +18,12 @@ export function Faucet() {
           <h3 className="text-base">Need test money?</h3>
           <p className="text-sm text-pretty text-slate">The faucet is free. Use it as often as you like.</p>
         </div>
-        <Button busy={claiming} disabled={disabled} onClick={claim} variant="secondary" className="relative self-start">
+        <Button data-tour="faucet" busy={claiming} disabled={disabled} onClick={claim} variant="secondary" className="relative self-start">
           {label}
         </Button>
       </div>
       <a
+        data-tour="test-bnb"
         href={BNB_FAUCET}
         target="_blank"
         rel="noreferrer"

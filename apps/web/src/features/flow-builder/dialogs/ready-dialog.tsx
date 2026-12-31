@@ -23,7 +23,7 @@ export function ReadyDialog({ flow, onClose }: { flow: Flow; onClose: () => void
           <Button variant="secondary" onClick={composeAnother}>
             Compose another
           </Button>
-          <ButtonLink href={`/flows/${flow.id}`} onClick={onClose}>
+          <ButtonLink data-tour="open-flow" href={`/flows/${flow.id}`} onClick={onClose}>
             Open flow
           </ButtonLink>
         </>

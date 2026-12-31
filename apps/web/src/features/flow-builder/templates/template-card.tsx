@@ -74,7 +74,7 @@ export function TemplateCard({ template }: { template: FlowTemplate }) {
         </p>
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs text-slate">At most every {draft.intervalDays} days</span>
-          <Button aria-label={`Use template: ${draft.name}`} onClick={use}>
+          <Button data-tour="use-template" aria-label={`Use template: ${draft.name}`} onClick={use}>
             Use template
             <ArrowRightIcon size={16} />
           </Button>

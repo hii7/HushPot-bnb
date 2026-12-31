@@ -58,7 +58,7 @@ function ConnectedWallet() {
 function ConnectButton() {
   const connect = useWalletStore((state) => state.connect);
   return (
-    <Button size="sm" className="h-10!" onClick={() => void connect()}>
+    <Button data-tour="connect" size="sm" className="h-10!" onClick={() => void connect()}>
       Connect
     </Button>
   );

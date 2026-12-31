@@ -60,10 +60,11 @@ export function Toolbar({ busy, onSimulate, onPublish, onShowConnection }: Toolb
         )}
       </div>
       {published ? (
-        <Button className="justify-self-end" onClick={onShowConnection}>Show MCP URL</Button>
+        <Button data-tour="show-url" className="justify-self-end" onClick={onShowConnection}>Show MCP URL</Button>
       ) : (
         <div className="flex gap-2 justify-self-end">
           <Button
+            data-tour="simulate"
             variant="secondary"
             icon={<PlayIcon size={16} weight="fill" />}
             aria-label="Simulate"
@@ -73,7 +74,7 @@ export function Toolbar({ busy, onSimulate, onPublish, onShowConnection }: Toolb
           >
             <span className="max-sm:hidden">Simulate</span>
           </Button>
-          <Button onClick={requestPublish} busy={busy}>
+          <Button data-tour="export" onClick={requestPublish} busy={busy}>
             {busy ? "Exporting" : "Export MCP"}
           </Button>
         </div>

@@ -45,6 +45,7 @@ export function PrivateBalance({ figureRef, seed, revealed, opening, receiving, 
             dimmed={receiving}
           />
           <Button
+            data-tour="reveal-balance"
             disabled={balances === null}
             busy={opening}
             icon={revealed ? <EyeSlashIcon size={16} /> : <EyeIcon size={16} />}
