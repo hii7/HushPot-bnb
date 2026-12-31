@@ -31,7 +31,7 @@ export function SetupPanel({ client, flowId }: { client: BrandName; flowId: numb
         The URL holds no keys. Only the agent wallet registered on this flow can run it.
       </p>
       <p className="border-t border-line pt-4 text-xs text-slate">
-        Preview: this URL is not live yet, so an agent cannot connect to it today.
+        To send runs, your agent also needs the HushPot signer on your computer. The setup is on the flow page.
       </p>
     </div>
   );

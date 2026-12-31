@@ -8,6 +8,7 @@ import { useFlowStore } from "@/shared/stores/flow-store";
 import { ButtonLink } from "@/shared/ui/button";
 import { SelectField } from "@/shared/ui/field";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { WalletGate } from "@/shared/wallet/wallet-gate";
 import { ClientSwitch } from "./client-switch";
 import { SetupPanel } from "./setup-panel";
 
@@ -64,7 +65,7 @@ function ActiveFlowConnection({ flows, initial, client, onClientChange }: Active
   );
 }
 
-export function FlowConnection({ client, onClientChange }: ClientChoice) {
+function OwnFlowConnection({ client, onClientChange }: ClientChoice) {
   const flows = useFlowStore((state) => state.flows);
   const now = useFlowStore((state) => state.now);
   const loadFlows = useFlowStore((state) => state.loadFlows);
@@ -76,6 +77,12 @@ export function FlowConnection({ client, onClientChange }: ClientChoice) {
   const active = flows?.filter((flow) => !hasEnded(flowStatus(flow, now)));
   const first = active?.[0];
 
+  if (!active) return <FlowConnectionSkeleton />;
+  if (!first) return <NoActiveFlow />;
+  return <ActiveFlowConnection flows={active} initial={first} client={client} onClientChange={onClientChange} />;
+}
+
+export function FlowConnection(choice: ClientChoice) {
   return (
     <section
       aria-labelledby="flow-connection"
@@ -84,11 +91,9 @@ export function FlowConnection({ client, onClientChange }: ClientChoice) {
       <h2 id="flow-connection" className="pb-6 text-title">
         Connect your agent
       </h2>
-      {!active && <FlowConnectionSkeleton />}
-      {active && !first && <NoActiveFlow />}
-      {active && first && (
-        <ActiveFlowConnection flows={active} initial={first} client={client} onClientChange={onClientChange} />
-      )}
+      <WalletGate fallback={<FlowConnectionSkeleton />}>
+        <OwnFlowConnection {...choice} />
+      </WalletGate>
     </section>
   );
 }

@@ -31,7 +31,7 @@ export function ExampleConversation({ client }: { client: BrandName }) {
               title="Your approval is needed"
               detail="Monthly team pay, next run"
               action="Review"
-              href="/flows/1"
+              href="/flows"
               surface="bg-pay"
             />
           </AgentMessage>
@@ -42,7 +42,7 @@ export function ExampleConversation({ client }: { client: BrandName }) {
               title="Receipt for you"
               detail="Opens sealed, only you can reveal it"
               action="Open"
-              href="/flows/1/runs/1"
+              href="/flows"
               surface="bg-seal-soft"
             />
           </AgentMessage>

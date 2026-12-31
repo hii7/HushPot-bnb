@@ -1,15 +1,15 @@
 import { shortenAddress, type Address } from "@hushpot/domain";
-import { previewAccounts } from "@/composition/preview-accounts";
+import { ILLUSTRATION_WALLETS } from "@/shared/brand/illustration-wallets";
 import { StepLogo } from "@/shared/brand/brand-logo";
 import { TokenLogo } from "@/shared/brand/token-logo";
 import { WalletAvatar } from "@/shared/brand/wallet-avatar";
 import { SealedAmount } from "@/shared/ui/sealed-amount";
 
 const PLAN: readonly { recipient: Address; amount: bigint | null }[] = [
-  { recipient: previewAccounts.budi, amount: null },
-  { recipient: previewAccounts.sari, amount: null },
-  { recipient: previewAccounts.joko, amount: null },
-  { recipient: previewAccounts.supplier, amount: 420_000_000n },
+  { recipient: ILLUSTRATION_WALLETS.budi, amount: null },
+  { recipient: ILLUSTRATION_WALLETS.sari, amount: null },
+  { recipient: ILLUSTRATION_WALLETS.joko, amount: null },
+  { recipient: ILLUSTRATION_WALLETS.supplier, amount: 420_000_000n },
 ];
 
 export function PlanCard() {

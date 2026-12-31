@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { previewAccounts } from "@/composition/preview-accounts";
+import { ILLUSTRATION_WALLETS } from "@/shared/brand/illustration-wallets";
 import { BrandLogo } from "@/shared/brand/brand-logo";
 import type { BrandName } from "@/shared/brand/brands";
 import { WalletAvatar } from "@/shared/brand/wallet-avatar";
@@ -11,7 +11,7 @@ export function OwnerMessage({ children }: { children: ReactNode }) {
         <span className="sr-only">You: </span>
         {children}
       </p>
-      <WalletAvatar address={previewAccounts.owner} size={32} />
+      <WalletAvatar address={ILLUSTRATION_WALLETS.owner} size={32} />
     </li>
   );
 }
