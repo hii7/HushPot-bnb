@@ -8,15 +8,26 @@ import { TokenAmount } from "../ui/token-amount";
 
 type PotCardProps = {
   flow: Flow;
+  isOwner: boolean;
   canFund: boolean;
   revealed: boolean;
+  opening: boolean;
   onReveal: (revealed: boolean) => void;
   onFund: () => void;
   onWithdraw: () => void;
 };
 
-export function PotCard({ flow, canFund, revealed, onReveal, onFund, onWithdraw }: PotCardProps) {
-  const covered = canFund && potShortfall(flow) === 0n;
+export function PotCard({
+  flow,
+  isOwner,
+  canFund,
+  revealed,
+  opening,
+  onReveal,
+  onFund,
+  onWithdraw,
+}: PotCardProps) {
+  const covered = canFund && revealed && potShortfall(flow) === 0n;
   return (
     <section aria-labelledby="pot-title">
       <NavyPanel
@@ -39,11 +50,11 @@ export function PotCard({ flow, canFund, revealed, onReveal, onFund, onWithdraw 
               onNavy
               className="text-2xl"
             />
-            <p className="text-sm text-white/90">Money set aside for this flow. Only you can open it.</p>
+            <p className="text-sm text-white/90">Money set aside for this flow. Only its owner can open it.</p>
           </div>
-          <RevealToggle subject="amounts" revealed={revealed} onChange={onReveal} onNavy />
+          {isOwner && <RevealToggle subject="amounts" revealed={revealed} opening={opening} onChange={onReveal} onNavy />}
         </div>
-        <div className="grid gap-3 rounded-panel bg-paper p-4 text-ink">
+        {isOwner && <div className="grid gap-3 rounded-panel bg-paper p-4 text-ink">
           {covered && (
             <p className="flex items-center gap-2 text-sm text-ok">
               <CheckCircleIcon size={18} weight="fill" aria-hidden="true" />
@@ -59,14 +70,14 @@ export function PotCard({ flow, canFund, revealed, onReveal, onFund, onWithdraw 
             <Button
               variant="secondary"
               onClick={onWithdraw}
-              disabled={flow.pot === 0n}
+              disabled={revealed && flow.pot === 0n}
               icon={<ArrowUpRightIcon size={16} aria-hidden="true" />}
               className="px-3!"
             >
               Withdraw
             </Button>
           </div>
-        </div>
+        </div>}
       </NavyPanel>
     </section>
   );

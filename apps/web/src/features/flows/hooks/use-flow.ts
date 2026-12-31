@@ -5,13 +5,11 @@ import { useEffect } from "react";
 import { useFlowStore } from "@/shared/stores/flow-store";
 
 export function useFlow(flowId: number): Flow | null | undefined {
-  const loadFlows = useFlowStore((state) => state.loadFlows);
+  const loadFlow = useFlowStore((state) => state.loadFlow);
 
   useEffect(() => {
-    void loadFlows();
-  }, [loadFlows]);
+    void loadFlow(flowId);
+  }, [loadFlow, flowId]);
 
-  return useFlowStore((state) =>
-    state.flows === null ? undefined : (state.flows.find((flow) => flow.id === flowId) ?? null),
-  );
+  return useFlowStore((state) => state.found[flowId]);
 }

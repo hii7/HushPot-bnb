@@ -3,7 +3,8 @@ import {
   type AmountRule,
   type BridgeStep,
   type PayStep,
-  type Step,
+  type SealedAmount,
+  type SealedStep,
   type StepKind,
   type StepTraits,
   type SwapStep,
@@ -11,10 +12,10 @@ import {
 } from "@hushpot/domain";
 
 type StepOf<Kind extends StepKind> = {
-  pay: PayStep;
-  swap: SwapStep;
-  yield: YieldStep;
-  bridge: BridgeStep;
+  pay: PayStep<SealedAmount>;
+  swap: SwapStep<SealedAmount>;
+  yield: YieldStep<SealedAmount>;
+  bridge: BridgeStep<SealedAmount>;
 }[Kind];
 
 type StepWords<Kind extends StepKind> = {
@@ -52,11 +53,11 @@ function wordsFor<Kind extends StepKind>(step: StepOf<Kind> & { kind: Kind }): S
 
 const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction", style: "long" });
 
-export function stepTarget(step: Step): string {
+export function stepTarget(step: SealedStep): string {
   return wordsFor(step).target(step);
 }
 
-export function summariseSteps(steps: readonly Step[]): string {
+export function summariseSteps(steps: readonly SealedStep[]): string {
   const objectsByVerb = new Map<string, string[]>();
   for (const step of steps) {
     const { verb, object } = wordsFor(step);

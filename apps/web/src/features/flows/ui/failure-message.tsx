@@ -1,4 +1,4 @@
-import type { FailureCopy } from "../copy/failures";
+import type { FailureCopy } from "@/shared/copy/failures";
 
 export function FailureMessage({ failure }: { failure: FailureCopy | null }) {
   return (

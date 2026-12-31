@@ -1,10 +1,10 @@
-import { stepRecipient, type Step } from "@hushpot/domain";
+import { stepRecipient, type SealedStep } from "@hushpot/domain";
 import { CHAIN_BRANDS } from "@/shared/brand/brands";
 import { BrandLogo } from "@/shared/brand/brand-logo";
 import { TokenLogo } from "@/shared/brand/token-logo";
 import { WalletAvatar } from "@/shared/brand/wallet-avatar";
 
-type StepFaceProps = { step: Step; named?: boolean; size?: number };
+type StepFaceProps = { step: SealedStep; named?: boolean; size?: number };
 
 export function StepFace({ step, named = true, size = 40 }: StepFaceProps) {
   const recipient = stepRecipient(step);

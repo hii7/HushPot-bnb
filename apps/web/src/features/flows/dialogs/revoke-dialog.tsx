@@ -3,7 +3,7 @@
 import { useFlowStore } from "@/shared/stores/flow-store";
 import { useNoticeStore } from "@/shared/stores/notice-store";
 import type { FlowDialogProps } from "../detail/flow-dialogs";
-import { FLOW_FAILURES } from "../copy/failures";
+import { FLOW_FAILURES } from "@/shared/copy/failures";
 import { RouteStrip } from "../ui/route-strip";
 import { ConfirmDialog } from "./confirm-dialog";
 import { agentEnd, potEnd } from "./route-ends";

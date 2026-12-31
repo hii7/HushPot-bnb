@@ -8,7 +8,7 @@ import { useNoticeStore } from "@/shared/stores/notice-store";
 import { Button } from "@/shared/ui/button";
 import { Dialog } from "@/shared/ui/dialog";
 import type { FlowDialogProps } from "../detail/flow-dialogs";
-import { RUN_FAILURES, type FailureCopy } from "../copy/failures";
+import { RUN_FAILURES, type FailureCopy } from "@/shared/copy/failures";
 import { FailureMessage } from "../ui/failure-message";
 import { RecipientTest } from "./recipient-test";
 import { NO_ERRORS, readRunForm, type RunForm } from "./run-form";
@@ -41,7 +41,7 @@ export function RunDialog({ flow, onClose }: FlowDialogProps) {
 
     setFailure(null);
     setBusy(true);
-    const result = await run(flow.id, reading.inputs, "owner");
+    const result = await run(flow, reading.inputs);
     if (!present.current) {
       if (result.ok) notify(`${flow.name} ran. Its receipt is on the flow page.`);
       else notify(RUN_FAILURES[result.error].title, "stop");
@@ -49,7 +49,7 @@ export function RunDialog({ flow, onClose }: FlowDialogProps) {
     }
     if (result.ok) {
       return startTransition(() => {
-        router.push(`/flows/${flow.id}/runs/${result.value.id}`);
+        router.push(`/flows/${flow.id}/runs/${result.value}`);
         onClose();
       });
     }

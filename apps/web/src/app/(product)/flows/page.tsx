@@ -1,9 +1,11 @@
 import { PlusIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { FlowList } from "@/features/flows/list/flow-list";
+import { FlowListSkeleton } from "@/features/flows/list/flow-list-skeleton";
 import { ButtonLink } from "@/shared/ui/button";
 import { PageHeader } from "@/shared/ui/page-header";
 import { ProductPage } from "@/shared/ui/product-page";
+import { WalletGate } from "@/shared/wallet/wallet-gate";
 
 export const metadata: Metadata = { title: "Flows" };
 
@@ -19,7 +21,9 @@ export default function FlowsPage() {
           </ButtonLink>
         }
       />
-      <FlowList />
+      <WalletGate fallback={<FlowListSkeleton />}>
+        <FlowList />
+      </WalletGate>
     </ProductPage>
   );
 }

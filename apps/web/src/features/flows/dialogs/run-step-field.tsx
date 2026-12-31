@@ -1,4 +1,4 @@
-import type { Step } from "@hushpot/domain";
+import type { SealedStep } from "@hushpot/domain";
 import clsx from "clsx";
 import { STEP_BRANDS } from "@/shared/brand/brands";
 import { TextField } from "@/shared/ui/field";
@@ -7,14 +7,14 @@ import { StepTarget } from "../ui/step-target";
 import { TokenAmount } from "../ui/token-amount";
 
 type RunStepFieldProps = {
-  step: Step;
+  step: SealedStep;
   focused: boolean;
   value: string;
   error?: string;
   onChange: (value: string) => void;
 };
 
-function StepName({ step }: { step: Step }) {
+function StepName({ step }: { step: SealedStep }) {
   return (
     <span className="flex min-w-0 items-center gap-3">
       <StepFace step={step} size={36} />

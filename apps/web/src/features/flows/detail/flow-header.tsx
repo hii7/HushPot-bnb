@@ -7,9 +7,9 @@ import { NetworkChips } from "../ui/network-chips";
 import { StepLogoStack } from "../ui/stacks";
 import { PrimaryAction } from "./primary-action";
 
-type FlowHeaderProps = { flow: Flow; status: FlowStatus; headingRef: Ref<HTMLHeadingElement>; onRun: () => void };
+type FlowHeaderProps = { flow: Flow; status: FlowStatus; isOwner: boolean; headingRef: Ref<HTMLHeadingElement>; onRun: () => void };
 
-export function FlowHeader({ flow, status, headingRef, onRun }: FlowHeaderProps) {
+export function FlowHeader({ flow, status, isOwner, headingRef, onRun }: FlowHeaderProps) {
   const copy = FLOW_STATUS[status];
   return (
     <header className="grid gap-6 pt-6 pb-8">
@@ -27,10 +27,10 @@ export function FlowHeader({ flow, status, headingRef, onRun }: FlowHeaderProps)
             <span className="inline-flex rounded-full ring-1 ring-line">
               <StatusLabel tone={copy.tone}>{copy.label}</StatusLabel>
             </span>
-            {copy.explanation}
+            {isOwner ? copy.explanation : "Another wallet owns this flow. You can read what is public."}
           </p>
         </div>
-        <PrimaryAction status={status} flow={flow} onRun={onRun} />
+        {isOwner && <PrimaryAction status={status} flow={flow} onRun={onRun} />}
       </div>
     </header>
   );

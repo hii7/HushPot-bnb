@@ -1,10 +1,10 @@
 import clsx from "clsx";
-import { stepRecipient, type Step } from "@hushpot/domain";
+import { stepRecipient, type SealedStep } from "@hushpot/domain";
 import { StepLogo } from "@/shared/brand/brand-logo";
 import { STEP_BRANDS } from "@/shared/brand/brands";
 import { WalletAvatar } from "@/shared/brand/wallet-avatar";
 
-type StackProps = { steps: readonly Step[]; size?: number; className?: string };
+type StackProps = { steps: readonly SealedStep[]; size?: number; className?: string };
 
 const ROW = "flex shrink-0 items-center";
 const RING = "ring-2 ring-white";

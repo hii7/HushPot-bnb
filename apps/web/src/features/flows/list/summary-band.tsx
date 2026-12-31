@@ -32,10 +32,11 @@ type SummaryBandProps = {
   flows: readonly Flow[];
   now: number;
   revealed: boolean;
+  opening: boolean;
   onReveal: (revealed: boolean) => void;
 };
 
-export function SummaryBand({ flows, now, revealed, onReveal }: SummaryBandProps) {
+export function SummaryBand({ flows, now, revealed, opening, onReveal }: SummaryBandProps) {
   const account = useWalletStore((state) => state.account);
   const balances = useWalletStore((state) => state.balances);
   const active = listActiveFlows(flows, now);
@@ -50,7 +51,7 @@ export function SummaryBand({ flows, now, revealed, onReveal }: SummaryBandProps
           note="Outside your pots"
           className="max-lg:col-span-2"
         >
-          <SealedAmount value={revealed ? (balances?.privateUsdc ?? null) : null} seed={account} />
+          <SealedAmount value={revealed ? (balances?.privateUsdc ?? null) : null} seed={account ?? "balance"} />
         </Fact>
         <Fact
           mark={<StepLogoStack steps={active.flatMap((flow) => flow.steps)} />}
@@ -73,7 +74,7 @@ export function SummaryBand({ flows, now, revealed, onReveal }: SummaryBandProps
           {next ? FLOW_STATUS[flowStatus(next, now)].nextRun(next) : "None"}
         </Fact>
       </dl>
-      <RevealToggle subject="amounts" revealed={revealed} onChange={onReveal} className="max-lg:absolute max-lg:top-4 max-lg:right-4 max-sm:px-3.5" />
+      <RevealToggle subject="amounts" revealed={revealed} opening={opening} onChange={onReveal} className="max-lg:absolute max-lg:top-4 max-lg:right-4 max-sm:px-3.5" />
     </div>
   );
 }

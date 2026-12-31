@@ -10,7 +10,7 @@ export function RunProgress({ busy }: { busy: boolean }) {
       {busy && (
         <div className="relative flex items-center gap-4 overflow-hidden rounded-panel bg-seal-soft p-4 text-sm">
           <PotMark />
-          Encrypting the amounts and sending the run. The receipt opens next.
+          Encrypting the amounts. Confirm the run in your wallet, and the receipt opens next.
           <motion.span
             aria-hidden="true"
             className="absolute bottom-0 left-0 h-1 w-1/3 bg-seal"

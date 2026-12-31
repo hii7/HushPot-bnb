@@ -1,7 +1,7 @@
-import { STEP_TRAITS, type Step } from "@hushpot/domain";
+import { STEP_TRAITS, type SealedStep } from "@hushpot/domain";
 import { BrandLogo } from "@/shared/brand/brand-logo";
 
-export function NetworkChips({ steps }: { steps: readonly Step[] }) {
+export function NetworkChips({ steps }: { steps: readonly SealedStep[] }) {
   const networks = [...new Set(steps.map((step) => STEP_TRAITS[step.kind].network))];
   return networks.map((network) => (
     <span

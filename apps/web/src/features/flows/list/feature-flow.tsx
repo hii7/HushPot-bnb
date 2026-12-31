@@ -12,7 +12,7 @@ import { WalletLine } from "../ui/wallet-line";
 
 export function FeatureFlow({ flow, revealed }: { flow: Flow; revealed: boolean }) {
   const copy = FLOW_STATUS["needs-approval"];
-  const short = potShortfall(flow) > 0n;
+  const short = (potShortfall(flow) ?? 0n) > 0n;
   return (
     <NavyPanel className="group rounded-panel">
       <div className="grid gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12 lg:p-10">

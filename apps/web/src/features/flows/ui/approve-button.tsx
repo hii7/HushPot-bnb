@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useFlowStore } from "@/shared/stores/flow-store";
 import { useNoticeStore } from "@/shared/stores/notice-store";
 import { Button } from "@/shared/ui/button";
-import { FLOW_FAILURES } from "../copy/failures";
+import { FLOW_FAILURES } from "@/shared/copy/failures";
 
 export function ApproveButton({ flowId, className }: { flowId: number; className?: string }) {
   const approve = useFlowStore((state) => state.approve);

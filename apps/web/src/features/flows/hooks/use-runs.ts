@@ -2,9 +2,7 @@
 
 import type { Run } from "@hushpot/domain";
 import { useEffect } from "react";
-import { useFlowStore } from "@/shared/stores/flow-store";
-
-const SETTLEMENT_REFRESH_MS = 2000;
+import { transactionKey, useFlowStore } from "@/shared/stores/flow-store";
 
 export function useRuns(flowId: number): Run[] | undefined {
   const loadRuns = useFlowStore((state) => state.loadRuns);
@@ -16,13 +14,12 @@ export function useRuns(flowId: number): Run[] | undefined {
   return useFlowStore((state) => state.runs[flowId]);
 }
 
-export function useSettlementRefresh(run: Run) {
-  const loadRuns = useFlowStore((state) => state.loadRuns);
-  const settling = run.results.some((result) => result.progress === "processing");
+export function useTransaction(run: Run): string | null | undefined {
+  const loadTransaction = useFlowStore((state) => state.loadTransaction);
 
   useEffect(() => {
-    if (!settling) return;
-    const timer = setInterval(() => void loadRuns(run.flowId), SETTLEMENT_REFRESH_MS);
-    return () => clearInterval(timer);
-  }, [loadRuns, run.flowId, settling]);
+    void loadTransaction(run);
+  }, [loadTransaction, run]);
+
+  return useFlowStore((state) => state.transactions[transactionKey(run)]);
 }

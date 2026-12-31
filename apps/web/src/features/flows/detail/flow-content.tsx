@@ -1,9 +1,10 @@
 "use client";
 
 import { flowStatus, hasEnded, potShortfall, type Flow } from "@hushpot/domain";
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import { useReveal } from "@/shared/lib/use-reveal";
 import { useFlowStore } from "@/shared/stores/flow-store";
+import { useWalletStore } from "@/shared/stores/wallet-store";
 import { Button } from "@/shared/ui/button";
 import { useHeadingFocus } from "../hooks/use-heading-focus";
 import { Panel } from "../ui/panel";
@@ -19,11 +20,13 @@ import { StepItem } from "./step-item";
 
 export function FlowContent({ flow }: { flow: Flow }) {
   const now = useFlowStore((state) => state.now);
-  const [revealed, setRevealed] = useReveal();
+  const openFlows = useFlowStore((state) => state.openFlows);
+  const isOwner = useWalletStore((state) => state.account === flow.owner);
+  const { revealed, opening, reveal } = useReveal(useCallback(() => openFlows([flow.id]), [openFlows, flow.id]));
   const [dialog, setDialog] = useState<FlowDialogName | null>(null);
 
   const status = flowStatus(flow, now);
-  const canRunAgain = !hasEnded(status);
+  const canRunAgain = isOwner && !hasEnded(status);
   const shortfall = potShortfall(flow);
   const OpenDialog = dialog && FLOW_DIALOGS[dialog];
   const heading = useHeadingFocus(`${status} ${dialog}`);
@@ -40,17 +43,19 @@ export function FlowContent({ flow }: { flow: Flow }) {
 
   return (
     <>
-      <FlowHeader flow={flow} status={status} headingRef={heading} onRun={() => open("run")} />
-      {canRunAgain && shortfall > 0n && (
+      <FlowHeader flow={flow} status={status} isOwner={isOwner} headingRef={heading} onRun={() => open("run")} />
+      {canRunAgain && shortfall !== null && shortfall > 0n && (
         <ShortfallWarning flowId={flow.id} shortfall={shortfall} revealed={revealed} />
       )}
       <div className={DETAIL_GRID}>
         <div className={DETAIL_AREAS.pot}>
           <PotCard
             flow={flow}
+            isOwner={isOwner}
             canFund={canRunAgain}
             revealed={revealed}
-            onReveal={setRevealed}
+            opening={opening}
+            onReveal={(next) => void reveal(next)}
             onFund={() => open("fund")}
             onWithdraw={() => open("withdraw")}
           />
@@ -64,7 +69,7 @@ export function FlowContent({ flow }: { flow: Flow }) {
             </ol>
           </Panel>
           <RunHistory flow={flow} />
-          {canRunAgain && <ConnectionPanel flowId={flow.id} />}
+          {canRunAgain && <ConnectionPanel flow={flow} />}
         </div>
         <div className={DETAIL_AREAS.side}>
           <AccessPanel flow={flow} />

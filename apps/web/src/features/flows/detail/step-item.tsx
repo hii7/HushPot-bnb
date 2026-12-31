@@ -1,5 +1,5 @@
 import { EyeSlashIcon, LightningIcon, PencilSimpleLineIcon, type Icon } from "@phosphor-icons/react";
-import { STEP_TRAITS, type AmountRule, type Step } from "@hushpot/domain";
+import { STEP_TRAITS, type AmountRule, type SealedStep } from "@hushpot/domain";
 import clsx from "clsx";
 import { StepLogo } from "@/shared/brand/brand-logo";
 import { STEP_BRANDS } from "@/shared/brand/brands";
@@ -8,7 +8,7 @@ import { StepFace } from "../ui/step-face";
 import { StepTarget } from "../ui/step-target";
 import { TokenAmount } from "../ui/token-amount";
 
-type StepItemProps = { step: Step; flowId: number; revealed: boolean };
+type StepItemProps = { step: SealedStep; flowId: number; revealed: boolean };
 
 const RULE_ICONS: Record<AmountRule, Icon> = { fixed: EyeSlashIcon, capped: PencilSimpleLineIcon };
 

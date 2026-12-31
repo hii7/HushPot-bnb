@@ -1,10 +1,10 @@
-import { isAddress, stepRecipient, type Step } from "@hushpot/domain";
+import { isAddress, stepRecipient, type SealedStep } from "@hushpot/domain";
 import { SelectField, TextField } from "@/shared/ui/field";
 import { RecipientComparison } from "./recipient-comparison";
 import { UNLISTED_WALLET, type Redirect } from "./run-form";
 
 type RecipientTestProps = {
-  steps: readonly Step[];
+  steps: readonly SealedStep[];
   redirect: Redirect | null;
   error?: string;
   rejected: boolean;

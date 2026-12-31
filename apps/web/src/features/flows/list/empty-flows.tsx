@@ -8,7 +8,6 @@ const EXAMPLES: readonly { kind: StepKind; words: string }[] = [
   { kind: "pay", words: "Pay your team" },
   { kind: "swap", words: "Swap to private BNB" },
   { kind: "yield", words: "Earn on idle cash" },
-  { kind: "bridge", words: "Bridge to another chain" },
 ];
 
 export function EmptyFlows() {

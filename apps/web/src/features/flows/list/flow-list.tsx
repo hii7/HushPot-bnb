@@ -1,11 +1,13 @@
 "use client";
 
 import { flowStatus, type Flow } from "@hushpot/domain";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useReveal } from "@/shared/lib/use-reveal";
 import { useFlowStore } from "@/shared/stores/flow-store";
+import { useWalletStore } from "@/shared/stores/wallet-store";
 import { FLOW_STATUS } from "../copy/flow-status";
 import { useHeadingFocus } from "../hooks/use-heading-focus";
+import { UnreachableState } from "../ui/unreachable-state";
 import { EmptyFlows } from "./empty-flows";
 import { FeatureFlow } from "./feature-flow";
 import { FlowListSkeleton } from "./flow-list-skeleton";
@@ -20,7 +22,14 @@ export function FlowList() {
   const flows = useFlowStore((state) => state.flows);
   const now = useFlowStore((state) => state.now);
   const loadFlows = useFlowStore((state) => state.loadFlows);
-  const [revealed, setRevealed] = useReveal();
+  const unreachable = useFlowStore((state) => state.unreachable);
+  const openFlows = useFlowStore((state) => state.openFlows);
+  const openBalance = useWalletStore((state) => state.openBalance);
+  const openAll = useCallback(async () => {
+    const ids = useFlowStore.getState().flows?.map((flow) => flow.id) ?? [];
+    return (await openBalance()) && openFlows(ids);
+  }, [openBalance, openFlows]);
+  const { revealed, opening, reveal } = useReveal(openAll);
   const waiting = flows?.filter((flow) => flowStatus(flow, now) === "needs-approval") ?? [];
   const heading = useHeadingFocus(flows && `${waiting.length}`);
 
@@ -28,6 +37,7 @@ export function FlowList() {
     void loadFlows();
   }, [loadFlows]);
 
+  if (flows === null && unreachable) return <UnreachableState onRetry={() => void loadFlows()} />;
   if (flows === null) return <FlowListSkeleton />;
   if (flows.length === 0) return <EmptyFlows />;
 
@@ -35,7 +45,7 @@ export function FlowList() {
 
   return (
     <div className="grid gap-5">
-      <SummaryBand flows={flows} now={now} revealed={revealed} onReveal={setRevealed} />
+      <SummaryBand flows={flows} now={now} revealed={revealed} opening={opening} onReveal={(next) => void reveal(next)} />
       {waiting.length > 0 && (
         <section aria-label="Waiting for your approval" className="grid gap-5">
           {waiting.map((flow) => (

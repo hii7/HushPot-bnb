@@ -9,7 +9,7 @@ import { Button, ButtonLink } from "@/shared/ui/button";
 import { Dialog } from "@/shared/ui/dialog";
 import { TextField } from "@/shared/ui/field";
 import type { FlowDialogProps } from "../detail/flow-dialogs";
-import { FUND_FAILURES, type FailureCopy } from "../copy/failures";
+import { FUND_FAILURES, type FailureCopy } from "@/shared/copy/failures";
 import { FailureMessage } from "../ui/failure-message";
 import { RouteStrip } from "../ui/route-strip";
 import { BALANCE_END, potEnd } from "./route-ends";
@@ -76,7 +76,7 @@ export function FundDialog({ flow, onClose }: FlowDialogProps) {
           error={error}
           data-autofocus
         />
-        {shortfall > 0n && (
+        {shortfall !== null && shortfall > 0n && (
           <Button
             variant="secondary"
             className="justify-self-start"

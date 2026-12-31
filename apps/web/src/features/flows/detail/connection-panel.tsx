@@ -1,7 +1,11 @@
-import { CaretDownIcon } from "@phosphor-icons/react";
-import { ConnectionDetails } from "@/features/agent-connection/connection-details";
+"use client";
+
+import type { Flow } from "@hushpot/domain";
+import { useState } from "react";
+import { ConnectionDialog } from "@/features/agent-connection/connection-dialog";
 import { AGENT_BRANDS } from "@/shared/brand/brands";
 import { BrandLogo } from "@/shared/brand/brand-logo";
+import { Button } from "@/shared/ui/button";
 import { LogoMark } from "@/shared/ui/logo";
 import { Panel } from "../ui/panel";
 
@@ -31,21 +35,16 @@ function AgentWiring() {
   );
 }
 
-export function ConnectionPanel({ flowId }: { flowId: number }) {
+export function ConnectionPanel({ flow }: { flow: Flow }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
   return (
     <Panel title="Connect your agent" note="One URL lets your AI agent prepare and run this flow, and no other.">
       <AgentWiring />
-      <p className="pt-3 text-xs text-slate">Made for MCP clients such as Claude, Cursor, OpenCode and Windsurf.</p>
-      <details className="group pt-3">
-        <summary className="inline-flex h-11 list-none items-center gap-2 rounded-full bg-paper px-5 text-sm ring-1 ring-line-strong transition-colors ring-inset hover:bg-mist [&::-webkit-details-marker]:hidden">
-          <span className="group-open:hidden">Show the MCP URL</span>
-          <span className="hidden group-open:inline">Hide the MCP URL</span>
-          <CaretDownIcon size={14} aria-hidden="true" className="transition-transform group-open:rotate-180" />
-        </summary>
-        <div className="pt-6">
-          <ConnectionDetails flowId={flowId} />
-        </div>
-      </details>
+      <p className="py-3 text-xs text-slate">Made for MCP clients such as Claude, Cursor, OpenCode and Windsurf.</p>
+      <Button onClick={() => setOpen(true)}>Show the MCP URL</Button>
+      {open && <ConnectionDialog flow={flow} onClose={close} footer={<Button onClick={close}>Done</Button>} />}
     </Panel>
   );
 }
