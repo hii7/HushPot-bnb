@@ -50,7 +50,7 @@ export function AmountPlate({ step, sealed, children }: { step: Step; sealed: bo
       <span className={clsx("flex rounded-full transition-shadow", sealed && "bg-white ring-1 ring-white")}>
         <TokenLogo token="cUSDC" size={16} />
       </span>
-      <span className={clsx("flex shrink-0 items-baseline gap-1.5 transition-colors", sealed && "text-white")}>
+      <span className={clsx("flex shrink-0 items-center gap-1.5 transition-colors", sealed && "text-white")}>
         {RULE_WORDS[step.rule]}
         <SealedAmount
           value={sealed ? null : step.limit}

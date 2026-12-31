@@ -31,7 +31,7 @@ function SealBars({ seed, onNavy }: { seed: string; onNavy: boolean }) {
     <motion.span
       key="sealed"
       className={clsx(
-        "inline-flex h-[1em] items-center gap-[0.13em] leading-none before:-mr-[0.13em] before:w-0 before:content-['\\200b']",
+        "inline-flex h-[1em] items-center gap-[0.13em]",
         onNavy ? "text-white" : "text-seal",
       )}
       exit={{ opacity: 0 }}
@@ -57,7 +57,7 @@ function OpenAmount({ text }: { text: string }) {
       {[...text].map((character, index) => (
         <motion.span
           key={index}
-          className="inline-block"
+          className="cap-box inline-block"
           initial={{ opacity: 0, y: "0.35em" }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...swift, delay: index * 0.018 }}
@@ -83,20 +83,18 @@ export function SealedAmount({
   useEffect(() => () => setVisit((count) => count + 1), []);
 
   return (
-    <span className={clsx("inline-flex items-baseline gap-[0.35em] whitespace-nowrap", className)}>
+    <span className={clsx("inline-flex min-h-[1lh] items-center whitespace-nowrap", className)}>
       <span className="sr-only">
         {text === null ? "Encrypted amount" : text} {showToken && token}
       </span>
-      <span aria-hidden="true" className="inline-flex items-center">
+      <span aria-hidden="true" className={clsx("inline-flex gap-[0.35em]", text === null ? "items-center" : "items-baseline")}>
         <AnimatePresence key={visit} mode="popLayout" initial={false}>
           {text === null ? <SealBars key="sealed" seed={seed} onNavy={onNavy} /> : <OpenAmount key={text} text={text} />}
         </AnimatePresence>
+        {showToken && (
+          <span className={clsx("cap-box text-[0.82em]", onNavy ? "text-white/85" : "text-faint")}>{token}</span>
+        )}
       </span>
-      {showToken && (
-        <span aria-hidden="true" className={clsx("text-[0.82em]", onNavy ? "text-white/85" : "text-faint")}>
-          {token}
-        </span>
-      )}
     </span>
   );
 }

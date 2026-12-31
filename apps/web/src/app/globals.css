@@ -61,6 +61,10 @@
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@utility cap-box {
+  text-box: trim-both cap alphabetic;
+}
+
 @utility landing-display {
   font-size: clamp(2.125rem, 4.8vw, 4.5rem);
   line-height: 1.04;

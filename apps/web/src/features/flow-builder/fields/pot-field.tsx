@@ -29,7 +29,7 @@ export function PotField() {
         hint={belowOneRun ? `One full run can spend ${formatAmount(maximum, "cUSDC")} cUSDC.` : undefined}
       />
       <div className="flex min-h-10 items-center justify-between gap-3 text-xs text-slate">
-        <span className="flex items-baseline gap-1.5">
+        <span className="flex items-center gap-1.5">
           Private balance
           <SealedAmount value={revealed ? available : null} seed="available" className="text-ink" />
         </span>

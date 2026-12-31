@@ -5,7 +5,7 @@ type LabelledCellProps = { label: string; children: ReactNode; className?: strin
 
 export function LabelledCell({ label, children, className }: LabelledCellProps) {
   return (
-    <div className={clsx("flex items-baseline justify-between gap-4", className)}>
+    <div className={clsx("flex items-center justify-between gap-4", className)}>
       <span className="text-sm text-faint lg:sr-only">{label}</span>
       {children}
     </div>
