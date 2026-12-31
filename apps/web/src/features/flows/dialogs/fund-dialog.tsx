@@ -87,8 +87,8 @@ export function FundDialog({ flow, onClose }: FlowDialogProps) {
         )}
         <FailureMessage failure={failure} />
         {failure && (
-          <ButtonLink href="/funds" variant="secondary" className="justify-self-start" onClick={onClose}>
-            Go to Funds
+          <ButtonLink href="/profile" variant="secondary" className="justify-self-start" onClick={onClose}>
+            Go to your profile
           </ButtonLink>
         )}
       </form>

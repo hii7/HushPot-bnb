@@ -51,11 +51,11 @@ export function MakePrivateForm({ onStart, onConverted }: MakePrivateFormProps) 
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex grow flex-col gap-5">
+    <form onSubmit={submit} noValidate className="grid gap-4">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <TextField
-            label="Amount"
+            label="Make test USDC private"
             inputMode="decimal"
             placeholder="0.00"
             suffix="USDC"
@@ -79,11 +79,11 @@ export function MakePrivateForm({ onStart, onConverted }: MakePrivateFormProps) 
           {faucet.label}
         </Button>
       )}
-      <p className="flex gap-2.5 rounded-control bg-warn-soft p-3.5 text-sm text-pretty text-ink">
+      <p className="flex gap-2 text-sm text-pretty text-slate">
         <WarningCircleIcon size={18} aria-hidden="true" className="mt-px shrink-0 text-warn" />
-        The amount you convert here is public. Convert more than one payroll adds up to, or people can guess the total.
+        This amount is public. Convert more than one payroll adds up to, or people can guess the total.
       </p>
-      <Button type="submit" size="lg" className="mt-auto" busy={encrypting} disabled={available === null || encrypting}>
+      <Button type="submit" size="lg" busy={encrypting} disabled={available === null || encrypting}>
         {encrypting ? "Confirm in your wallet" : "Make private"}
       </Button>
     </form>

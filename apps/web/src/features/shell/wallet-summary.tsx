@@ -31,8 +31,8 @@ function ConnectedWallet() {
         <NetworkChip />
       </span>
       <div className="flex h-10 items-center gap-1 rounded-full bg-paper pr-1 pl-3 text-sm ring-1 ring-line">
-        <Link href="/funds" title="Open your funds" className="flex h-full items-center gap-2.5 rounded-full">
-          <span className="sr-only">Funds: </span>
+        <Link href="/profile" title="Open your profile" className="flex h-full items-center gap-2.5 rounded-full">
+          <span className="sr-only">Private balance: </span>
           <TokenLogo token="cUSDC" size={18} />
           <SealedAmount value={revealed ? (balances?.privateUsdc ?? null) : null} seed={account} />
         </Link>

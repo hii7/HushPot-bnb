@@ -3,13 +3,13 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isActiveRoute, NAVIGATION } from "./navigation";
+import { isActiveRoute, NAVIGATION, TOP_NAVIGATION } from "./navigation";
 
 export function TopNavigation() {
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className="hidden gap-0.5 md:flex lg:gap-1">
-      {NAVIGATION.map(({ href, label }) => {
+      {TOP_NAVIGATION.map(({ href, label }) => {
         const active = isActiveRoute(pathname, href);
         return (
           <Link
@@ -34,7 +34,7 @@ export function BottomNavigation() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {NAVIGATION.map(({ href, label, icon: NavigationIcon }) => {
         const active = isActiveRoute(pathname, href);

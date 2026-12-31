@@ -1,7 +1,7 @@
 "use client";
 
 import { EyeIcon, EyeSlashIcon, LockSimpleIcon } from "@phosphor-icons/react";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import { NavyBackdrop } from "@/shared/brand/navy-backdrop";
 import { useWalletStore } from "@/shared/stores/wallet-store";
 import { Button } from "@/shared/ui/button";
@@ -15,9 +15,10 @@ type PrivateBalanceProps = {
   opening: boolean;
   receiving: boolean;
   onToggle: () => void;
+  children: ReactNode;
 };
 
-export function PrivateBalance({ figureRef, seed, revealed, opening, receiving, onToggle }: PrivateBalanceProps) {
+export function PrivateBalance({ figureRef, seed, revealed, opening, receiving, onToggle, children }: PrivateBalanceProps) {
   const balances = useWalletStore((state) => state.balances);
 
   return (
@@ -33,31 +34,30 @@ export function PrivateBalance({ figureRef, seed, revealed, opening, receiving, 
         </span>
       </BalanceHeading>
       <div>
-        <BalanceFigure
-          ref={figureRef}
-          loaded={balances !== null}
-          value={revealed ? (balances?.privateUsdc ?? null) : null}
-          seed={seed}
-          token="cUSDC"
-          onNavy
-          dimmed={receiving}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <BalanceFigure
+            ref={figureRef}
+            loaded={balances !== null}
+            value={revealed ? (balances?.privateUsdc ?? null) : null}
+            seed={seed}
+            token="cUSDC"
+            onNavy
+            dimmed={receiving}
+          />
+          <Button
+            disabled={balances === null}
+            busy={opening}
+            icon={revealed ? <EyeSlashIcon size={16} /> : <EyeIcon size={16} />}
+            onClick={onToggle}
+            variant="onNavy"
+          >
+            {opening ? "Sign in your wallet" : revealed ? "Hide balance" : "Reveal balance"}
+          </Button>
+        </div>
         <p className="text-sm">Only you can open this balance.</p>
       </div>
-      <div className="mt-auto grid gap-4 rounded-panel bg-paper p-5 text-ink">
-        <p className="text-sm text-pretty text-slate">
-          On a block explorer, this balance is unreadable. Opening it here shows it only on your screen.
-        </p>
-        <Button
-          disabled={balances === null}
-          busy={opening}
-          icon={revealed ? <EyeSlashIcon size={16} /> : <EyeIcon size={16} />}
-          onClick={onToggle}
-          variant="secondary"
-          className="justify-self-start"
-        >
-          {opening ? "Sign in your wallet" : revealed ? "Hide balance" : "Reveal balance"}
-        </Button>
+      <div className="mt-auto rounded-panel bg-paper p-5 text-ink">
+        {children}
       </div>
     </section>
   );
