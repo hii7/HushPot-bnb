@@ -12,6 +12,7 @@ export const FOOTER_COLUMNS: readonly { title: string; links: readonly LandingLi
     title: "App",
     links: [
       { href: "/flows", label: "Flows" },
+      { href: "/templates", label: "Templates" },
       { href: "/funds", label: "Test funds" },
       { href: "/connect", label: "Connect AI" },
     ],

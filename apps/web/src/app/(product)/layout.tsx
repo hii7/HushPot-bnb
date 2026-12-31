@@ -12,7 +12,7 @@ export default function ProductLayout({ children }: { children: React.ReactNode 
     <>
       <header className="sticky top-0 z-30 border-b border-line bg-paper">
         <div className="page-width flex h-16 items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-4 lg:gap-8">
             <Link href="/" aria-label="HushPot home">
               <Logo />
             </Link>
