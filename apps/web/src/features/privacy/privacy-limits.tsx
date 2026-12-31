@@ -52,10 +52,10 @@ const LIMITS: readonly Limit[] = [
     visual: <StepLogo kind="swap" size={36} />,
   },
   {
-    title: "Bridge deposits and payouts are public.",
-    detail: "Bridge is switched off on testnet. When it opens, it leaves the private side, so both amounts can be read.",
+    title: "Bridge is public until the money is private.",
+    detail: "The deposit on the other chain, the arrival and the amount you convert can be read by anyone. Your balance and payments after that are encrypted. The arrival is simulated today.",
     surface: "bg-bridge",
-    visual: <StepLogo kind="bridge" size={36} />,
+    visual: <BrandLogo name="near" size={36} />,
   },
 ];
 
