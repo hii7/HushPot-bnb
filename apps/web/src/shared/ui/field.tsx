@@ -20,7 +20,7 @@ const CONTROL =
 function FieldFrame({ id, label, hint, error, children }: FieldFrameProps) {
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm text-ink">
+      <label id={`${id}-label`} htmlFor={id} className="text-sm text-ink">
         {label}
       </label>
       {children}
@@ -42,6 +42,16 @@ function Leading({ children }: { children: ReactNode }) {
     <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
       {children}
     </span>
+  );
+}
+
+function Caret() {
+  return (
+    <CaretDownIcon
+      size={16}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-y-0 right-3.5 my-auto text-slate"
+    />
   );
 }
 
@@ -98,11 +108,38 @@ export function SelectField({
         >
           {children}
         </select>
-        <CaretDownIcon
-          size={16}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-3.5 my-auto text-slate"
-        />
+        <Caret />
+      </div>
+    </FieldFrame>
+  );
+}
+
+export function PickerField({
+  label,
+  hint,
+  error,
+  leading,
+  className,
+  children,
+  ...props
+}: Omit<ComponentProps<"button">, "id" | "type"> & FieldLook) {
+  const id = useId();
+  return (
+    <FieldFrame id={id} label={label} hint={hint} error={error}>
+      <div className="relative">
+        {leading && <Leading>{leading}</Leading>}
+        <button
+          id={id}
+          type="button"
+          aria-haspopup="dialog"
+          aria-labelledby={`${id}-label ${id}`}
+          className={clsx(CONTROL, "truncate pr-10 text-left hover:ring-ink/40", leading && "pl-11", className)}
+          {...describe(id, { label, hint, error })}
+          {...props}
+        >
+          {children}
+        </button>
+        <Caret />
       </div>
     </FieldFrame>
   );
