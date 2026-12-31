@@ -2,7 +2,7 @@ import { CheckCircleIcon, CircleNotchIcon } from "@phosphor-icons/react";
 import type { StepProgress as Progress } from "@hushpot/domain";
 import { StatusLabel } from "@/shared/ui/status-label";
 
-const COPY: Record<Progress, string> = {
+export const PROGRESS_COPY: Record<Progress, string> = {
   queued: "Waiting in a batch",
   settling: "Batch is settling",
   claimable: "Ready to collect",
@@ -20,7 +20,7 @@ export function StepProgress({ progress }: { progress: Progress }) {
         ) : (
           <CircleNotchIcon size={14} aria-hidden="true" />
         )}
-        {COPY[progress]}
+        {PROGRESS_COPY[progress]}
       </span>
     </StatusLabel>
   );

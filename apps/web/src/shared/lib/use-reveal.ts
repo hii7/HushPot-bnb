@@ -19,17 +19,19 @@ export function useReveal(open: Opener) {
   );
 
   const reveal = useCallback(
-    async (next: boolean) => {
+    async (next: boolean): Promise<boolean> => {
       const current = ++attempt.current;
       if (!next) {
         setOpening(false);
-        return setRevealed(false);
+        setRevealed(false);
+        return false;
       }
       setOpening(true);
       const opened = await open();
-      if (current !== attempt.current) return;
+      if (current !== attempt.current) return false;
       setOpening(false);
       setRevealed(opened);
+      return opened;
     },
     [open],
   );
