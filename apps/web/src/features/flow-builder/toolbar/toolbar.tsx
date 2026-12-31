@@ -74,7 +74,7 @@ export function Toolbar({ busy, onSimulate, onPublish, onShowConnection }: Toolb
             <span className="max-sm:hidden">Simulate</span>
           </Button>
           <Button onClick={requestPublish} busy={busy}>
-            {busy ? "Exporting" : "Compile & export"}
+            {busy ? "Exporting" : "Export MCP"}
           </Button>
         </div>
       )}

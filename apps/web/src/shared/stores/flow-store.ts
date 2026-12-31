@@ -29,7 +29,11 @@ type FlowState = {
   openFlows: (flowIds: readonly number[]) => Promise<boolean>;
   openRuns: (flowId: number) => Promise<boolean>;
   rehearse: (draft: FlowDraft) => Promise<Result<bigint, PublishFailure>>;
-  publish: (draft: FlowDraft, onStage: (stage: PublishStage) => void) => Promise<Result<PublishedFlow, PublishFailure>>;
+  publish: (
+    draft: FlowDraft,
+    approveFirstRun: boolean,
+    onStage: (stage: PublishStage) => void,
+  ) => Promise<Result<PublishedFlow, PublishFailure>>;
   fund: (flowId: number, amount: bigint) => Promise<Result<null, FundFailure>>;
   withdraw: (flowId: number) => Promise<Result<null, FlowFailure>>;
   approve: (flowId: number) => Promise<Result<null, FlowFailure>>;
@@ -155,10 +159,10 @@ export const useFlowStore = create<FlowState>()((set, get) => {
       if (!account) return { ok: false, error: "no-wallet" };
       return getContainer().rehearseFlow(account, draft);
     },
-    publish: async (draft, onStage) => {
+    publish: async (draft, approveFirstRun, onStage) => {
       const { account } = useWalletStore.getState();
       if (!account) return { ok: false, error: "no-wallet" };
-      const published = await perform(null, () => getContainer().publishFlow(account, draft, onStage));
+      const published = await perform(null, () => getContainer().publishFlow(account, draft, approveFirstRun, onStage));
       if (published.ok) await get().loadFlow(published.value.flowId);
       return published;
     },

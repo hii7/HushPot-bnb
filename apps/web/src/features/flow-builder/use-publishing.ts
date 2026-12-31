@@ -12,6 +12,8 @@ export type Publishing = {
   busy: boolean;
   stage: PublishStage | null;
   failure: PublishFailure | null;
+  approveFirstRun: boolean;
+  setApproveFirstRun: (approve: boolean) => void;
   confirm: () => Promise<void>;
   clearFailure: () => void;
 };
@@ -20,6 +22,8 @@ export function usePublishing({ onPublished, onFailed }: PublishingEvents): Publ
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<PublishStage | null>(null);
   const [failure, setFailure] = useState<PublishFailure | null>(null);
+
+  const [approveFirstRun, setApproveFirstRun] = useState(false);
 
   const present = usePresence();
 
@@ -34,7 +38,7 @@ export function usePublishing({ onPublished, onFailed }: PublishingEvents): Publ
     setBusy(true);
     setFailure(null);
     const draft = draftToPublish(useBuilderStore.getState().draft);
-    const result = await useFlowStore.getState().publish(draft, setStage);
+    const result = await useFlowStore.getState().publish(draft, approveFirstRun, setStage);
     setBusy(false);
     setStage(null);
     if (result.ok && !result.value.funding.ok) {
@@ -51,5 +55,5 @@ export function usePublishing({ onPublished, onFailed }: PublishingEvents): Publ
     }
   }
 
-  return { busy, stage, failure, confirm, clearFailure: () => setFailure(null) };
+  return { busy, stage, failure, approveFirstRun, setApproveFirstRun, confirm, clearFailure: () => setFailure(null) };
 }

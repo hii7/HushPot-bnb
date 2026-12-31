@@ -34,7 +34,7 @@ export function SimulationDialog({ onExport, onClose }: SimulationDialogProps) {
           <Button variant="quiet" onClick={playOnCanvas}>
             Play on canvas
           </Button>
-          <Button onClick={onExport}>Compile & export</Button>
+          <Button onClick={onExport}>Export MCP</Button>
         </>
       }
     >

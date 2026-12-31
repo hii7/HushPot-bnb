@@ -75,7 +75,7 @@ export const RUN_FAILURES: Record<RunFailure, FailureCopy> = {
 };
 
 export const PUBLISH_FAILURES: Record<PublishFailure, FailureCopy> = {
-  ...FLOW_FAILURES,
+  ...FUND_FAILURES,
   "invalid-draft": {
     title: "Something in this flow still needs fixing",
     nextStep: "Nothing was published. Go back to the canvas and fix what is marked.",
