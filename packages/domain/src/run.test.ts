@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Address } from "./address";
-import type { Flow } from "./flow";
+import { potShortfall, type OpenFlow } from "./flow";
 import { formatAmount, parseAmount } from "./money";
 import { settleRun } from "./run";
 
@@ -8,7 +8,7 @@ const supplier: Address = "0x1111111111111111111111111111111111111111";
 const stranger: Address = "0x2222222222222222222222222222222222222222";
 const now = 1_000_000;
 
-const flow: Flow = {
+const flow: OpenFlow = {
   id: 1,
   name: "Monthly team pay",
   owner: "0x3333333333333333333333333333333333333333",
@@ -53,6 +53,10 @@ describe("settleRun", () => {
     expect(settleRun(flow, bill(10n, stranger), now)).toEqual({ accepted: false, reason: "wrong-recipient" });
   });
 
+  it("allows a first run even when the chain clock is ahead", () => {
+    expect(settleRun({ ...flow, createdAt: now + 60_000 }, bill(10n), now).accepted).toBe(true);
+  });
+
   it.each([
     [{ revoked: true }, "revoked"],
     [{ expiresAt: now }, "expired"],
@@ -60,6 +64,18 @@ describe("settleRun", () => {
     [{ approved: false }, "needs-approval"],
   ] as const)("rejects %o", (change, reason) => {
     expect(settleRun({ ...flow, ...change }, bill(10n), now)).toEqual({ accepted: false, reason });
+  });
+});
+
+describe("potShortfall", () => {
+  it("stays unknown while any amount is sealed", () => {
+    expect(potShortfall({ ...flow, pot: null })).toBeNull();
+    expect(potShortfall({ ...flow, steps: flow.steps.map((step) => ({ ...step, limit: null })) })).toBeNull();
+  });
+
+  it("is what the pot lacks to cover every limit", () => {
+    expect(potShortfall({ ...flow, pot: 1_000n })).toBe(700n);
+    expect(potShortfall(flow)).toBe(0n);
   });
 });
 

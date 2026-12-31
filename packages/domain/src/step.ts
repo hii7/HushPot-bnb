@@ -7,22 +7,33 @@ export type AmountRule = "fixed" | "capped";
 
 export type BridgeChain = "Base" | "Arbitrum" | "Ethereum";
 
-type StepBase = {
+type StepBase<Limit> = {
   id: string;
   label: string;
   rule: AmountRule;
-  limit: bigint;
+  limit: Limit;
 };
 
-export type PayStep = StepBase & { kind: "pay"; recipient: Address };
+export type PayStep<Limit = bigint> = StepBase<Limit> & { kind: "pay"; recipient: Address };
 
-export type SwapStep = StepBase & { kind: "swap"; receive: Exclude<TokenSymbol, "USDC" | "cUSDC"> };
+export type SwapStep<Limit = bigint> = StepBase<Limit> & {
+  kind: "swap";
+  receive: Exclude<TokenSymbol, "USDC" | "cUSDC">;
+};
 
-export type YieldStep = StepBase & { kind: "yield"; vault: string };
+export type YieldStep<Limit = bigint> = StepBase<Limit> & { kind: "yield"; vault: string };
 
-export type BridgeStep = StepBase & { kind: "bridge"; chain: BridgeChain; recipient: Address };
+export type BridgeStep<Limit = bigint> = StepBase<Limit> & {
+  kind: "bridge";
+  chain: BridgeChain;
+  recipient: Address;
+};
 
-export type Step = PayStep | SwapStep | YieldStep | BridgeStep;
+export type Step<Limit = bigint> = PayStep<Limit> | SwapStep<Limit> | YieldStep<Limit> | BridgeStep<Limit>;
+
+export type SealedAmount = bigint | null;
+
+export type SealedStep = Step<SealedAmount>;
 
 export type StepTraits = {
   title: string;
@@ -38,6 +49,19 @@ export const STEP_TRAITS: Record<StepKind, StepTraits> = {
   bridge: { title: "Bridge", settlement: "external", signer: "owner", network: "BNB Chain mainnet" },
 };
 
-export function stepRecipient(step: Step): Address | null {
+export const MAX_ROUTES = 2;
+
+export const MAX_FLOW_WEIGHT = 6;
+
+export function isRoute({ kind }: Pick<Step, "kind">): boolean {
+  return STEP_TRAITS[kind].settlement === "batched";
+}
+
+export function isTooHeavy(steps: readonly Pick<Step, "kind">[]): boolean {
+  const routes = steps.filter(isRoute).length;
+  return routes > MAX_ROUTES || steps.length + routes > MAX_FLOW_WEIGHT;
+}
+
+export function stepRecipient(step: SealedStep): Address | null {
   return step.kind === "pay" || step.kind === "bridge" ? step.recipient : null;
 }

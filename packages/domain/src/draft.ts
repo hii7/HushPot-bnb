@@ -1,6 +1,6 @@
 import { isAddress, type Address } from "./address";
-import { DAY_IN_MS, MAX_STEPS, maximumSpend, type Flow } from "./flow";
-import { stepRecipient, type Step } from "./step";
+import { DAY_IN_MS, MAX_STEPS, maximumSpend, type OpenFlow } from "./flow";
+import { isTooHeavy, STEP_TRAITS, stepRecipient, type Step } from "./step";
 
 export type FlowDraft = {
   name: string;
@@ -17,6 +17,8 @@ export type DraftIssueCode =
   | "missing-agent"
   | "no-steps"
   | "too-many-steps"
+  | "too-heavy"
+  | "unavailable-step"
   | "missing-recipient"
   | "missing-limit"
   | "empty-pot"
@@ -38,7 +40,9 @@ export function reviewDraft(draft: FlowDraft): DraftIssue[] {
   if (!draft.agent) issues.push(issue("missing-agent"));
   if (draft.steps.length === 0) issues.push(issue("no-steps"));
   if (draft.steps.length > MAX_STEPS) issues.push(issue("too-many-steps"));
+  else if (isTooHeavy(draft.steps)) issues.push(issue("too-heavy"));
   for (const step of draft.steps) {
+    if (STEP_TRAITS[step.kind].settlement === "external") issues.push(issue("unavailable-step", "error", step.id));
     const recipient = stepRecipient(step);
     if (recipient !== null && !isAddress(recipient)) issues.push(issue("missing-recipient", "error", step.id));
     if (step.limit <= 0n) issues.push(issue("missing-limit", "error", step.id));
@@ -54,7 +58,7 @@ export function isPublishable(issues: readonly DraftIssue[]): boolean {
 
 export type FlowOrigin = { owner: Address; agent: Address; createdAt: number };
 
-export function openFlow(draft: FlowDraft, { owner, agent, createdAt }: FlowOrigin): Omit<Flow, "id"> {
+export function openFlow(draft: FlowDraft, { owner, agent, createdAt }: FlowOrigin): Omit<OpenFlow, "id"> {
   return {
     name: draft.name.trim(),
     owner,
