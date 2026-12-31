@@ -42,9 +42,17 @@ export interface AmountOpener {
 
 export type NewFlow = Omit<OpenFlow, "id">;
 
+export type PublishStage = "encrypting" | "confirming-once" | "creating" | "funding" | "approving";
+
+export type PublishedFlow = { flowId: number; funding: Result<null, FundFailure> };
+
 export interface FlowWriter {
   rehearse(flow: NewFlow): Promise<Result<bigint, FlowFailure>>;
-  create(flow: NewFlow, onSealed: () => void): Promise<Result<number, FlowFailure>>;
+  publish(
+    flow: NewFlow,
+    approveFirstRun: boolean,
+    onStage: (stage: PublishStage) => void,
+  ): Promise<Result<PublishedFlow, FundFailure>>;
   fund(flowId: number, amount: bigint): Promise<Result<null, FundFailure>>;
   withdraw(flowId: number): Promise<Result<null, FlowFailure>>;
   approve(flowId: number): Promise<Result<null, FlowFailure>>;
