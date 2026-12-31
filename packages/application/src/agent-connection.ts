@@ -1,3 +1,5 @@
+import type { Flow } from "@hushpot/domain";
+
 export type AgentConnection = {
   url: string;
   skillUrl: string;
@@ -6,9 +8,9 @@ export type AgentConnection = {
   command: string;
 };
 
-export function describeAgentConnection(origin: string, flowId: number): AgentConnection {
-  const serverName = `hushpot-flow-${flowId}`;
-  const url = `${origin}/api/mcp/${flowId}`;
+export function describeAgentConnection(origin: string, { id, strategyKey }: Pick<Flow, "id" | "strategyKey">): AgentConnection {
+  const serverName = `hushpot-flow-${id}`;
+  const url = `${origin}/api/mcp/${id}/${strategyKey.replace(/^0x/, "")}`;
   return {
     url,
     skillUrl: `${url}/SKILL.md`,

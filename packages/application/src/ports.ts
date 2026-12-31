@@ -1,4 +1,4 @@
-import type { Address, Flow, OpenFlow, Run, SealedAmount, StepInput } from "@hushpot/domain";
+import type { Address, Flow, OpenFlow, Run, SealedAmount, SealedFlow, StepInput } from "@hushpot/domain";
 import type { Result } from "./result";
 
 export type WalletFailure = "no-wallet" | "rejected" | "wrong-network" | "no-gas" | "unavailable";
@@ -26,8 +26,8 @@ export interface WalletConnector {
 }
 
 export interface FlowReader {
-  list(owner: Address): Promise<Flow[]>;
-  find(id: number): Promise<Flow | null>;
+  list(owner: Address): Promise<(Flow | SealedFlow)[]>;
+  find(id: number, viewer: Address | null): Promise<Flow | SealedFlow | null>;
 }
 
 export interface RunReader {
@@ -35,12 +35,16 @@ export interface RunReader {
   findTransaction(run: Run): Promise<string | null>;
 }
 
+export interface StrategyOpener {
+  openStrategies(viewer: Address, flowIds: readonly number[]): Promise<Result<null, WalletFailure>>;
+}
+
 export interface AmountOpener {
   openFlow(flow: Flow): Promise<Result<Flow, WalletFailure>>;
   openRuns(flow: Flow, runs: readonly Run[]): Promise<Result<Run[], WalletFailure>>;
 }
 
-export type NewFlow = Omit<OpenFlow, "id">;
+export type NewFlow = Omit<OpenFlow, "id" | "strategyKey">;
 
 export type PublishStage = "encrypting" | "confirming-once" | "creating" | "funding" | "approving";
 
@@ -66,6 +70,11 @@ export type FlowNames = { name: string; labels: string[] };
 export interface FlowNameBook {
   read(flowId: number): FlowNames | null;
   save(flowId: number, names: FlowNames): void;
+}
+
+export interface StrategyKeyBook {
+  read(flowId: number, viewer: Address | null): string | null;
+  save(flowId: number, viewer: Address, key: string): void;
 }
 
 export type Balances = { publicUsdc: bigint; privateUsdc: SealedAmount };
