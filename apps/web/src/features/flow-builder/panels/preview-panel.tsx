@@ -21,7 +21,7 @@ function usePreviewClock(reached: number, last: number) {
   }, [reached, last, advance]);
 }
 
-function PreviewLine({ step, result }: { step: Step; result: StepResult }) {
+function PreviewLine({ step, result }: { step: Step; result: StepResult<bigint> }) {
   const paid = result.paid > 0n;
   const shortfall = result.requested > 0n ? "Not paid: not enough left in the pot" : "Not paid: no amount yet";
   const remark = paid ? settlementCopy(step)?.note : shortfall;

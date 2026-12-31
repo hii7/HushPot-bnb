@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { useBuilderStore } from "./builder-store";
-import { EXAMPLE_DRAFT } from "./model/examples";
+import { STARTER_DRAFT } from "./model/examples";
 import { Inspector } from "./panels/inspector";
 import { StepDock } from "./panels/step-dock";
 import { StepList } from "./step-list";
@@ -31,6 +31,9 @@ const MobileSheet = dynamic(() => import("./panels/mobile-sheet").then((module) 
 const PublishDialog = dynamic(() => import("./dialogs/publish-dialog").then((module) => module.PublishDialog), {
   ssr: false,
 });
+const SimulationDialog = dynamic(() => import("./dialogs/simulation-dialog").then((module) => module.SimulationDialog), {
+  ssr: false,
+});
 const ReadyDialog = dynamic(() => import("./dialogs/ready-dialog").then((module) => module.ReadyDialog), {
   ssr: false,
 });
@@ -39,13 +42,13 @@ function useFreshStartAfterPublish() {
   useEffect(
     () => () => {
       const { published, reset } = useBuilderStore.getState();
-      if (published) reset(EXAMPLE_DRAFT);
+      if (published) reset(STARTER_DRAFT);
     },
     [],
   );
 }
 
-type OpenDialog = "publish" | "ready" | null;
+type OpenDialog = "simulation" | "publish" | "ready" | null;
 
 export function FlowBuilder() {
   const wide = useWideScreen();
@@ -54,21 +57,21 @@ export function FlowBuilder() {
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const close = () => setDialog(null);
 
-  const publishing = usePublishing({ onPublished: close, onFailed: () => setDialog("publish") });
+  const publishing = usePublishing({ onPublished: () => setDialog("ready"), onFailed: () => setDialog("publish") });
 
   function openPublish() {
     publishing.clearFailure();
     setDialog("publish");
   }
 
-  useSealing(() => setDialog("ready"));
+  useSealing();
   useFreshStartAfterPublish();
 
   return (
     <div data-theme="night" className="bg-board">
       <div className="bg-board min-[900px]:fixed min-[900px]:inset-x-0 min-[900px]:top-16 min-[900px]:bottom-0 min-[900px]:flex min-[900px]:flex-col">
         <div className="max-[900px]:sticky max-[900px]:top-16 max-[900px]:z-20">
-          <Toolbar busy={publishing.busy} onPublish={openPublish} onShowConnection={() => setDialog("ready")} />
+          <Toolbar busy={publishing.busy} onSimulate={() => setDialog("simulation")} onPublish={openPublish} onShowConnection={() => setDialog("ready")} />
         </div>
         {wide !== true && (
           <div className="-mb-28 min-h-dvh overflow-x-clip pb-28 md:-mb-20 min-[900px]:hidden">
@@ -88,6 +91,7 @@ export function FlowBuilder() {
         )}
       </div>
       {wide === false && sheetOpen && <MobileSheet />}
+      {dialog === "simulation" && <SimulationDialog onExport={openPublish} onClose={close} />}
       {dialog === "publish" && <PublishDialog publishing={publishing} onClose={close} />}
       {dialog === "ready" && published && <ReadyDialog flow={published} onClose={close} />}
     </div>

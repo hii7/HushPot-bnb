@@ -52,7 +52,7 @@ export function usePanel(): PanelContent {
   if (preview)
     return {
       key: "preview",
-      title: "Preview run",
+      title: "Playing on canvas",
       detail: "A rehearsal of one run",
       surface: "bg-ok-soft",
       emblem: (

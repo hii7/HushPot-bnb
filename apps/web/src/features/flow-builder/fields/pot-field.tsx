@@ -13,7 +13,9 @@ export function PotField() {
   const draft = useBuilderStore((state) => state.draft);
   const editDraft = useBuilderStore((state) => state.editDraft);
   const available = useWalletStore((state) => state.balances?.privateUsdc ?? null);
-  const [revealed, setRevealed] = useReveal();
+  const openBalance = useWalletStore((state) => state.openBalance);
+  const connected = useWalletStore((state) => state.status === "ready");
+  const { revealed, opening, reveal } = useReveal(openBalance);
   const { pot } = draft;
   const maximum = maximumSpend(draft);
   const belowOneRun = maximum > 0n && pot < maximum;
@@ -31,9 +33,11 @@ export function PotField() {
           Private balance
           <SealedAmount value={revealed ? available : null} seed="available" className="text-ink" />
         </span>
-        <InlineAction pressed={revealed} onClick={() => setRevealed((current) => !current)}>
-          {revealed ? "Hide" : "Reveal"}
-        </InlineAction>
+        {connected && (
+          <InlineAction pressed={revealed} onClick={() => void reveal(!revealed)}>
+            {opening ? "Opening" : revealed ? "Hide" : "Reveal"}
+          </InlineAction>
+        )}
       </div>
       {belowOneRun && (
         <InlineAction onClick={() => editDraft({ pot: maximum })}>Fill the pot for one full run</InlineAction>

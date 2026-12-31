@@ -3,7 +3,7 @@
 import { MAX_STEPS, STEP_TRAITS, type Flow, type FlowDraft, type Step, type StepKind } from "@hushpot/domain";
 import { create } from "zustand";
 import { moveItem, type Point } from "./model/chain";
-import { EMPTY_DRAFT, EXAMPLE_DRAFT } from "./model/examples";
+import { EMPTY_DRAFT, STARTER_DRAFT } from "./model/examples";
 import type { Preview } from "./model/preview";
 import type { Sheet } from "./model/sheet";
 import { createStep } from "./model/step-catalog";
@@ -66,7 +66,7 @@ export function draftToPublish(draft: FlowDraft): FlowDraft {
 }
 
 export const useBuilderStore = create<BuilderData & BuilderActions>()((set) => ({
-  ...freshStart(EXAMPLE_DRAFT),
+  ...freshStart(STARTER_DRAFT),
   editDraft: (change) => set(({ draft }) => ({ draft: { ...draft, ...change }, preview: null })),
   addStep: (kind, index) =>
     set(({ draft }) => {
@@ -101,13 +101,13 @@ export const useBuilderStore = create<BuilderData & BuilderActions>()((set) => (
   inspect: (selection, sheet = "inspector") => set({ selection, sheet, preview: null }),
   closeSheet: () => set({ sheet: null }),
   startEmpty: () => set(({ draft }) => ({ ...freshStart(EMPTY_DRAFT), stash: draft })),
-  bringBack: () => set(({ stash }) => freshStart(stash ?? EXAMPLE_DRAFT)),
+  bringBack: () => set(({ stash }) => freshStart(stash ?? STARTER_DRAFT)),
   startPreview: (preview) => set({ preview, selection: null, sheet: null }),
   advancePreview: () => set(({ preview }) => (preview ? { preview: { ...preview, reached: preview.reached + 1 } } : {})),
   closePreview: () => set({ preview: null }),
   markPublished: (published) =>
     set(({ draft }) => ({
-      draft: { ...draft, name: published.name, steps: published.steps },
+      draft: draftToPublish(draft),
       published,
       sealed: 0,
       selection: null,

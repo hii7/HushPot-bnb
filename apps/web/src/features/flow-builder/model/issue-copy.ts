@@ -9,6 +9,8 @@ export const ISSUE_COPY: Record<BuilderIssue["code"], { message: string; opens: 
   "missing-agent": { message: "Choose the wallet your agent will use", opens: "inspector" },
   "no-steps": { message: "Add at least one step", opens: "palette" },
   "too-many-steps": { message: "Keep the flow to 5 steps", opens: "inspector" },
+  "too-heavy": { message: "Use at most 2 swap or earn steps, in a flow of up to 4 steps", opens: "inspector" },
+  "unavailable-step": { message: "Bridge does not work on testnet. Remove this step", opens: "inspector" },
   "missing-recipient": { message: "Enter a wallet address", opens: "inspector" },
   "missing-limit": { message: "Set an amount", opens: "inspector" },
   "empty-pot": { message: "Put money in the pot", opens: "inspector" },

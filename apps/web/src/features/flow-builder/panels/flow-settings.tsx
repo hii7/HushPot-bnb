@@ -1,13 +1,10 @@
 "use client";
 
-import type { Address } from "@hushpot/domain";
 import { CalendarDotsIcon, ReceiptIcon, RobotIcon } from "@phosphor-icons/react";
-import { previewAccounts } from "@/composition/preview-accounts";
 import { TokenLogo } from "@/shared/brand/token-logo";
 import { SelectField, TextField } from "@/shared/ui/field";
 import { useBuilderStore } from "../builder-store";
 import { AddressField } from "../fields/address-field";
-import { InlineAction } from "../fields/inline-action";
 import { PotField } from "../fields/pot-field";
 import { AgentLogos } from "../nodes/emblems";
 import { IconTile, PanelCard } from "./panel-card";
@@ -48,24 +45,6 @@ function NumberSelect({ label, value, choices, onChange }: NumberSelectProps) {
   );
 }
 
-type WalletFieldProps = {
-  label: string;
-  hint: string;
-  offer: string;
-  preview: Address;
-  value: Address | null;
-  onChange: (value: Address | null) => void;
-};
-
-function WalletField({ label, hint, offer, preview, value, onChange }: WalletFieldProps) {
-  return (
-    <div className="grid gap-1">
-      <AddressField label={label} value={value} onChange={onChange} hint={hint} />
-      {value === null && <InlineAction onClick={() => onChange(preview)}>{offer}</InlineAction>}
-    </div>
-  );
-}
-
 export function FlowSettings() {
   const { name, agent, accountant, expiresInDays, intervalDays } = useBuilderStore((state) => state.draft);
   const editDraft = useBuilderStore((state) => state.editDraft);
@@ -89,11 +68,9 @@ export function FlowSettings() {
         }
         aside={<AgentLogos />}
       >
-        <WalletField
+        <AddressField
           label="Agent wallet"
           hint="The only wallet besides yours that can run this flow."
-          offer="Use preview agent wallet"
-          preview={previewAccounts.agent}
           value={agent}
           onChange={(address) => editDraft({ agent: address })}
         />
@@ -130,11 +107,9 @@ export function FlowSettings() {
           </IconTile>
         }
       >
-        <WalletField
+        <AddressField
           label="Accountant (optional)"
           hint="Can read what was paid. Cannot move money."
-          offer="Use preview accountant"
-          preview={previewAccounts.accountant}
           value={accountant}
           onChange={(address) => editDraft({ accountant: address })}
         />

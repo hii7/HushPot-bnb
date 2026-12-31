@@ -1,15 +1,16 @@
-import type { PublishFailure } from "@hushpot/application";
+import type { PublishFailure, PublishStage } from "@hushpot/application";
 import { useState } from "react";
 import { usePresence } from "@/shared/lib/use-presence";
 import { useFlowStore } from "@/shared/stores/flow-store";
 import { useNoticeStore } from "@/shared/stores/notice-store";
 import { draftToPublish, useBuilderStore } from "./builder-store";
-import { EXAMPLE_DRAFT } from "./model/examples";
+import { STARTER_DRAFT } from "./model/examples";
 
 type PublishingEvents = { onPublished: () => void; onFailed: () => void };
 
 export type Publishing = {
   busy: boolean;
+  stage: PublishStage | null;
   failure: PublishFailure | null;
   confirm: () => Promise<void>;
   clearFailure: () => void;
@@ -17,6 +18,7 @@ export type Publishing = {
 
 export function usePublishing({ onPublished, onFailed }: PublishingEvents): Publishing {
   const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState<PublishStage | null>(null);
   const [failure, setFailure] = useState<PublishFailure | null>(null);
 
   const present = usePresence();
@@ -24,18 +26,24 @@ export function usePublishing({ onPublished, onFailed }: PublishingEvents): Publ
   function reportFromElsewhere(published: boolean) {
     const { notify } = useNoticeStore.getState();
     if (!published) return notify("The flow was not published. Your draft is still here.", "stop");
-    useBuilderStore.getState().reset(EXAMPLE_DRAFT);
+    useBuilderStore.getState().reset(STARTER_DRAFT);
     notify("Flow published. Find its URL in Flows.");
   }
 
   async function confirm() {
     setBusy(true);
     setFailure(null);
-    const result = await useFlowStore.getState().publish(draftToPublish(useBuilderStore.getState().draft));
+    const draft = draftToPublish(useBuilderStore.getState().draft);
+    const result = await useFlowStore.getState().publish(draft, setStage);
     setBusy(false);
+    setStage(null);
+    if (result.ok && !result.value.funding.ok) {
+      useNoticeStore.getState().notify("Published, but the pot is still empty. Add money from the flow page.", "stop");
+    }
     if (!present.current) return reportFromElsewhere(result.ok);
     if (result.ok) {
-      useBuilderStore.getState().markPublished(result.value);
+      const flow = useFlowStore.getState().found[result.value.flowId];
+      if (flow) useBuilderStore.getState().markPublished(flow);
       onPublished();
     } else {
       setFailure(result.error);
@@ -43,5 +51,5 @@ export function usePublishing({ onPublished, onFailed }: PublishingEvents): Publ
     }
   }
 
-  return { busy, failure, confirm, clearFailure: () => setFailure(null) };
+  return { busy, stage, failure, confirm, clearFailure: () => setFailure(null) };
 }

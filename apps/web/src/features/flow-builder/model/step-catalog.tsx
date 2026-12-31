@@ -154,9 +154,9 @@ const SETTLEMENT_COPY: Record<StepTraits["settlement"], SettlementCopy | null> =
   external: { badge: "You sign", note: "You sign this one", explain: "You sign this step yourself. Your agent cannot do it for you." },
 };
 
-const STEP_KINDS = Object.keys(STEP_CATALOG) as StepKind[];
+const TESTNET_KINDS: readonly StepKind[] = ["pay", "swap", "yield"];
 
-export const PALETTE = STEP_KINDS.map((kind) => ({
+export const PALETTE = TESTNET_KINDS.map((kind) => ({
   kind,
   title: STEP_TRAITS[kind].title,
   purpose: STEP_CATALOG[kind].purpose,

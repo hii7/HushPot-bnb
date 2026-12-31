@@ -13,7 +13,7 @@ export function DraftSwitch({ variant = "secondary", className }: Pick<Component
   if (published) return null;
   return (
     <Button variant={variant} className={className} onClick={empty ? bringBack : startEmpty}>
-      {empty ? (stashed ? "Bring back my draft" : "Load the example") : "Start empty"}
+      {empty ? (stashed ? "Bring back my draft" : "Use the payroll template") : "Start empty"}
     </Button>
   );
 }

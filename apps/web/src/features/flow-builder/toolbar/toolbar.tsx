@@ -3,33 +3,39 @@
 import { isPublishable, reviewDraft } from "@hushpot/domain";
 import { PlayIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import { useNoticeStore } from "@/shared/stores/notice-store";
 import { useWalletStore } from "@/shared/stores/wallet-store";
 import { NetworkChip } from "@/shared/brand/network-chip";
 import { Button } from "@/shared/ui/button";
 import { StatusLabel } from "@/shared/ui/status-label";
 import { useBuilderStore } from "../builder-store";
-import { previewDraft } from "../model/preview";
 import { IssueMenu } from "./issue-menu";
 
-type ToolbarProps = { busy: boolean; onPublish: () => void; onShowConnection: () => void };
+type ToolbarProps = { busy: boolean; onSimulate: () => void; onPublish: () => void; onShowConnection: () => void };
 
-export function Toolbar({ busy, onPublish, onShowConnection }: ToolbarProps) {
+export function Toolbar({ busy, onSimulate, onPublish, onShowConnection }: ToolbarProps) {
   const draft = useBuilderStore((state) => state.draft);
   const published = useBuilderStore((state) => state.published !== null);
   const previewing = useBuilderStore((state) => state.preview !== null);
   const editDraft = useBuilderStore((state) => state.editDraft);
-  const startPreview = useBuilderStore((state) => state.startPreview);
-  const account = useWalletStore((state) => state.account);
+  const walletStatus = useWalletStore((state) => state.status);
+  const connect = useWalletStore((state) => state.connect);
+  const switchNetwork = useWalletStore((state) => state.switchNetwork);
+  const notify = useNoticeStore((state) => state.notify);
   const [issuesOpen, setIssuesOpen] = useState(false);
 
-  function rehearse() {
-    const preview = previewDraft(draft, account, Date.now());
-    if (preview) startPreview(preview);
+  function simulate() {
+    if (isPublishable(reviewDraft(draft))) onSimulate();
+    else setIssuesOpen(true);
   }
 
   function requestPublish() {
-    if (isPublishable(reviewDraft(draft))) onPublish();
-    else setIssuesOpen(true);
+    if (!isPublishable(reviewDraft(draft))) return setIssuesOpen(true);
+    if (walletStatus === "ready") return onPublish();
+    if (walletStatus === "disconnected") return void connect();
+    if (walletStatus === "wrong-network") return void switchNetwork();
+    if (walletStatus === "missing") return notify("Install a browser wallet such as MetaMask to publish", "stop");
+    if (walletStatus === "not-live") notify("The HushPot contract is not on testnet yet, so nothing can be published", "stop");
   }
 
   return (
@@ -60,15 +66,15 @@ export function Toolbar({ busy, onPublish, onShowConnection }: ToolbarProps) {
           <Button
             variant="secondary"
             icon={<PlayIcon size={16} weight="fill" />}
-            aria-label="Preview run"
+            aria-label="Simulate"
             disabled={draft.steps.length === 0 || previewing || busy}
-            onClick={rehearse}
+            onClick={simulate}
             className="bg-mist! ring-rim/10! hover:bg-well! max-sm:w-11 max-sm:px-0!"
           >
-            <span className="max-sm:hidden">Preview run</span>
+            <span className="max-sm:hidden">Simulate</span>
           </Button>
           <Button onClick={requestPublish} busy={busy}>
-            {busy ? "Encrypting amounts" : "Publish"}
+            {busy ? "Exporting" : "Compile & export"}
           </Button>
         </div>
       )}
