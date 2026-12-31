@@ -3,7 +3,7 @@ import type { Ref } from "react";
 import { StatusLabel } from "@/shared/ui/status-label";
 import { FLOW_STATUS } from "../copy/flow-status";
 import { BackLink } from "../ui/back-link";
-import { NetworkChips } from "../ui/network-chips";
+import { NetworkTag } from "../ui/network-tag";
 import { StepLogoStack } from "../ui/stacks";
 import { PrimaryAction } from "./primary-action";
 
@@ -18,7 +18,7 @@ export function FlowHeader({ flow, status, isOwner, headingRef, onRun }: FlowHea
         <div className="grid min-w-0 gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <StepLogoStack steps={flow.steps} size={52} />
-            <NetworkChips steps={flow.steps} />
+            <NetworkTag />
           </div>
           <h1 ref={headingRef} tabIndex={-1} className="text-headline outline-none">
             {flow.name}

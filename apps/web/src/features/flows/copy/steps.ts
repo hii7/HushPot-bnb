@@ -1,7 +1,6 @@
 import {
   shortenAddress,
   type AmountRule,
-  type BridgeStep,
   type PayStep,
   type SealedAmount,
   type SealedStep,
@@ -15,7 +14,6 @@ type StepOf<Kind extends StepKind> = {
   pay: PayStep<SealedAmount>;
   swap: SwapStep<SealedAmount>;
   yield: YieldStep<SealedAmount>;
-  bridge: BridgeStep<SealedAmount>;
 }[Kind];
 
 type StepWords<Kind extends StepKind> = {
@@ -39,11 +37,6 @@ const STEP_WORDS: { [Kind in StepKind]: StepWords<Kind> } = {
     verb: "earn in",
     object: (step) => step.vault,
     target: (step) => `Earn in ${step.vault}`,
-  },
-  bridge: {
-    verb: "bridge to",
-    object: (step) => step.chain,
-    target: (step) => `Bridge to ${shortenAddress(step.recipient)} on ${step.chain}`,
   },
 };
 
@@ -77,5 +70,4 @@ export const AMOUNT_RULES: Record<AmountRule, { rule: string; amount: string }> 
 export const SETTLEMENTS: Record<StepTraits["settlement"], string> = {
   instant: "Settles at once",
   batched: "Settles in a batch, shortly after the run",
-  external: "Settles through an outside bridge, signed by you",
 };

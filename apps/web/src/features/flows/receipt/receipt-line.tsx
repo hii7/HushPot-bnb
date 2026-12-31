@@ -18,7 +18,7 @@ type ReceiptLineProps = {
 
 export function ReceiptLine({ step, position, result, view }: ReceiptLineProps) {
   const named = view.viewer === "owner";
-  const paidIsReadable = canReadPaid(view, step);
+  const paidIsReadable = canReadPaid(view);
   const visiblyUnpaid = paidIsReadable && result.paid === 0n;
   return (
     <li className={`${RECEIPT_GRID} border-t border-line py-5`}>

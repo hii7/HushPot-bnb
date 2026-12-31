@@ -1,12 +1,12 @@
-import { sumAmounts, type SealedStep, type StepResult } from "@hushpot/domain";
+import { sumAmounts, type StepResult } from "@hushpot/domain";
 import { TokenAmount } from "../ui/token-amount";
 import { canReadPaid, type ReceiptView } from "./viewers";
 
-type ReceiptTotalProps = { steps: readonly SealedStep[]; results: readonly StepResult[]; view: ReceiptView };
+type ReceiptTotalProps = { results: readonly StepResult[]; view: ReceiptView };
 
-export function ReceiptTotal({ steps, results, view }: ReceiptTotalProps) {
+export function ReceiptTotal({ results, view }: ReceiptTotalProps) {
   const paid = results.map((result) => result.paid).filter((amount) => amount !== null);
-  const readable = paid.length === results.length && steps.every((step) => canReadPaid(view, step));
+  const readable = paid.length === results.length && canReadPaid(view);
   return (
     <p className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-panel bg-seal-soft px-5 py-4">
       <span>Total paid</span>

@@ -1,6 +1,6 @@
 import { needsSettling, type Flow, type Run } from "@hushpot/domain";
 import { Logo } from "@/shared/ui/logo";
-import { NetworkChips } from "../ui/network-chips";
+import { NetworkTag } from "../ui/network-tag";
 import { NOTCHED } from "./paper-edges";
 import { formatReceiptTime, ReceiptFacts } from "./receipt-facts";
 import { RECEIPT_GRID } from "./receipt-grid";
@@ -19,7 +19,7 @@ export function ReceiptPaper({ flow, run, view, canSettle }: ReceiptPaperProps) 
       <div style={NOTCHED.bottom} className="grid gap-7 rounded-t-[1.5rem] bg-paper px-5 pt-7 pb-8 sm:px-10 sm:pt-9">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Logo />
-          <NetworkChips steps={flow.steps} />
+          <NetworkTag />
         </div>
         <div className="grid gap-1">
           <h2 className="text-title">{flow.name}</h2>
@@ -45,7 +45,7 @@ export function ReceiptPaper({ flow, run, view, canSettle }: ReceiptPaperProps) 
           </ol>
         </div>
         {canSettle && needsSettling(run) && <SettleCard flow={flow} run={run} />}
-        <ReceiptTotal steps={flow.steps} results={run.results} view={view} />
+        <ReceiptTotal results={run.results} view={view} />
       </div>
       <div style={NOTCHED.top} className="rounded-b-[1.5rem] bg-paper px-5 pb-7 sm:px-10">
         <div className="grid gap-1 border-t-2 border-dashed border-line-strong pt-7 text-sm">

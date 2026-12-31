@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { NETWORK } from "@/composition/container";
 import { Logo } from "@/shared/ui/logo";
+import { NETWORK_NAME } from "../copy/network";
 import { stepTarget } from "../copy/steps";
 import { useTransaction } from "../hooks/use-runs";
 import { formatReceiptTime } from "./receipt-facts";
@@ -46,7 +47,7 @@ export function ReceiptInvoice({ flow, run, view }: ReceiptInvoiceProps) {
     const result = run.results[index];
     if (!result) return [];
     const kind = STEP_TRAITS[step.kind].title;
-    const paid = canReadPaid(view, step) ? result.paid : null;
+    const paid = canReadPaid(view) ? result.paid : null;
     return {
       id: step.id,
       title: named ? step.label : `Step ${index + 1}, ${kind.toLowerCase()}`,
@@ -77,7 +78,7 @@ export function ReceiptInvoice({ flow, run, view }: ReceiptInvoiceProps) {
       <dl className="mt-12 grid grid-cols-3 gap-6 border-y border-line py-5">
         <Fact label="Date">{formatReceiptTime(run.startedAt)}</Fact>
         <Fact label="Payment flow">{title}</Fact>
-        <Fact label="Network">BSC testnet</Fact>
+        <Fact label="Network">{NETWORK_NAME}</Fact>
       </dl>
       <dl className="mt-7 grid grid-cols-2 gap-10">
         <Party role="Paid from" name={`${title} pot`} address={flow.owner} />

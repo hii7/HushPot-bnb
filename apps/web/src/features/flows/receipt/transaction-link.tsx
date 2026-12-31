@@ -1,13 +1,14 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import type { Run } from "@hushpot/domain";
 import { NETWORK } from "@/composition/container";
+import { NETWORK_NAME } from "../copy/network";
 import { useTransaction } from "../hooks/use-runs";
 
 export function TransactionLink({ run }: { run: Run }) {
   const hash = useTransaction(run);
   return (
     <>
-      <p className="text-xs text-slate">Transaction on BSC testnet</p>
+      <p className="text-xs text-slate">Transaction on {NETWORK_NAME}</p>
       <p className="font-mono text-xs break-all">{hash ?? `In block ${run.blockNumber}`}</p>
       {hash && NETWORK.explorer && (
         <a

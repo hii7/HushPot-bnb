@@ -3,6 +3,7 @@ import { STEP_TRAITS, type AmountRule, type SealedStep } from "@hushpot/domain";
 import clsx from "clsx";
 import { StepLogo } from "@/shared/brand/brand-logo";
 import { STEP_BRANDS } from "@/shared/brand/brands";
+import { NETWORK_NAME } from "../copy/network";
 import { AMOUNT_RULES, SETTLEMENTS } from "../copy/steps";
 import { StepFace } from "../ui/step-face";
 import { StepTarget } from "../ui/step-target";
@@ -13,7 +14,7 @@ type StepItemProps = { step: SealedStep; flowId: number; revealed: boolean };
 const RULE_ICONS: Record<AmountRule, Icon> = { fixed: EyeSlashIcon, capped: PencilSimpleLineIcon };
 
 export function StepItem({ step, flowId, revealed }: StepItemProps) {
-  const { title, settlement, network } = STEP_TRAITS[step.kind];
+  const { title, settlement } = STEP_TRAITS[step.kind];
   const { surface } = STEP_BRANDS[step.kind];
   const copy = AMOUNT_RULES[step.rule];
   const RuleIcon = RULE_ICONS[step.rule];
@@ -50,7 +51,7 @@ export function StepItem({ step, flowId, revealed }: StepItemProps) {
           </li>
           <li className="flex items-start gap-1.5">
             <LightningIcon size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
-            {SETTLEMENTS[settlement]}, on {network}
+            {SETTLEMENTS[settlement]}, on {NETWORK_NAME}
           </li>
         </ul>
       </div>
