@@ -20,9 +20,9 @@ export function Hero() {
       </div>
       <div className="page-width relative flex h-full flex-col items-center text-center">
         <div data-part="opening" className="grid justify-items-center gap-5 pt-[calc(var(--bubble)*0.265)] text-white">
-          <h1 className="landing-display max-w-[12em] animate-focus">Let AI run payroll without seeing a salary</h1>
+          <h1 className="landing-display max-w-[12em] animate-focus">Private Stablecoin Orchestration</h1>
           <p className="max-w-[25em] animate-focus text-lead text-balance [animation-delay:120ms]">
-            Lock who gets paid. HushPot encrypts how much.
+            Let AI run your payroll without ever seeing a salary.
           </p>
           <ButtonLink href="/flows/new" className="animate-focus [animation-delay:220ms]">Create a flow</ButtonLink>
         </div>
@@ -30,8 +30,8 @@ export function Hero() {
           data-part="promise"
           className="mt-auto mb-[calc(var(--bubble)*0.13)] max-w-[25em] text-[#111214] text-[clamp(1.1875rem,1.9vw,1.75rem)] leading-[1.18] tracking-[-0.03em] text-balance"
         >
-          Draw a stablecoin flow, approve it, and hand your AI agent one MCP URL. The agent starts the run, but it cannot
-          change a wallet or read an amount you locked.
+          Pay, swap and earn in one private flow. Approve it, then hand your AI agent one MCP URL. The agent starts the
+          run, but it cannot change a wallet or read an amount you locked.
         </p>
       </div>
     </section>

@@ -18,9 +18,9 @@ const heros = localFont({
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
 
 export const metadata: Metadata = {
-  title: { default: "HushPot: private payments an AI can run", template: "%s · HushPot" },
+  title: { default: "HushPot: Private Stablecoin Orchestration", template: "%s · HushPot" },
   description:
-    "Compose a stablecoin flow, lock its recipients and limits, and hand your AI agent one MCP URL. Amounts stay encrypted.",
+    "Let AI run your payroll without ever seeing a salary. Compose a private stablecoin flow, lock who gets paid, and hand your agent one MCP URL.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
