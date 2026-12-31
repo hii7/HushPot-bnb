@@ -26,7 +26,7 @@ function describeGuardrails({ steps, intervalDays, expiresAt }: Flow): string {
 }
 
 export function ConnectionDetails({ flow }: { flow: Flow }) {
-  const connection = describeAgentConnection(useOrigin(), flow.id);
+  const connection = describeAgentConnection(useOrigin(), flow);
   const agentNeedsFees = useAgentNeedsFees(flow.agent);
   const warnings = [
     ...(agentNeedsFees ? [`Send a little test BNB to the agent wallet ${flow.agent}, or it cannot run this flow.`] : []),
@@ -42,6 +42,9 @@ export function ConnectionDetails({ flow }: { flow: Flow }) {
           </code>
           <CopyButton text={connection.url} label="Copy URL" />
         </div>
+        <p className="text-xs text-pretty text-slate">
+          It opens your private strategy, so give it only to your agent. It cannot move money by itself.
+        </p>
       </div>
       <div className="grid gap-2 rounded-panel p-5 text-sm ring-1 ring-line">
         <h3>How to use</h3>

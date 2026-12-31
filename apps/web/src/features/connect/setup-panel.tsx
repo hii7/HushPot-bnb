@@ -1,14 +1,15 @@
 "use client";
 
 import { describeAgentConnection } from "@hushpot/application";
+import type { Flow } from "@hushpot/domain";
 import { KeyIcon } from "@phosphor-icons/react";
 import type { BrandName } from "@/shared/brand/brands";
 import { useOrigin } from "@/shared/lib/use-origin";
 import { CopyButton } from "@/shared/ui/copy-button";
 import { describeClientSetup } from "./client-setup";
 
-export function SetupPanel({ client, flowId }: { client: BrandName; flowId: number }) {
-  const connection = describeAgentConnection(useOrigin(), flowId);
+export function SetupPanel({ client, flow }: { client: BrandName; flow: Flow }) {
+  const connection = describeAgentConnection(useOrigin(), flow);
   const { instruction, text, copyLabel } = describeClientSetup(client, connection);
   return (
     <div className="grid gap-5">
@@ -28,7 +29,7 @@ export function SetupPanel({ client, flowId }: { client: BrandName; flowId: numb
       )}
       <p className="flex gap-2.5 text-sm text-pretty text-slate">
         <KeyIcon size={18} aria-hidden="true" className="mt-px shrink-0" />
-        The URL holds no keys. Only the agent wallet registered on this flow can run it.
+        This URL opens your private strategy, so give it only to your agent. It cannot move money: only the agent wallet on this flow can sign a run.
       </p>
       <p className="border-t border-line pt-4 text-xs text-slate">
         To send runs, your agent also needs the HushPot signer on your computer. The setup is on the flow page.

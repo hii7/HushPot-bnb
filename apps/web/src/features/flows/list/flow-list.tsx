@@ -4,7 +4,9 @@ import { flowStatus, type Flow } from "@hushpot/domain";
 import { useCallback, useEffect } from "react";
 import { useReveal } from "@/shared/lib/use-reveal";
 import { useFlowStore } from "@/shared/stores/flow-store";
+import { useOwnSealed } from "@/shared/stores/use-own-sealed";
 import { useWalletStore } from "@/shared/stores/wallet-store";
+import { SealedStrategies } from "@/shared/wallet/sealed-strategies";
 import { FLOW_STATUS } from "../copy/flow-status";
 import { useHeadingFocus } from "../hooks/use-heading-focus";
 import { UnreachableState } from "../ui/unreachable-state";
@@ -20,6 +22,7 @@ function byUrgency(now: number) {
 
 export function FlowList() {
   const flows = useFlowStore((state) => state.flows);
+  const sealed = useOwnSealed();
   const now = useFlowStore((state) => state.now);
   const loadFlows = useFlowStore((state) => state.loadFlows);
   const unreachable = useFlowStore((state) => state.unreachable);
@@ -39,12 +42,13 @@ export function FlowList() {
 
   if (flows === null && unreachable) return <UnreachableState onRetry={() => void loadFlows()} />;
   if (flows === null) return <FlowListSkeleton />;
-  if (flows.length === 0) return <EmptyFlows />;
+  if (flows.length === 0) return sealed.length > 0 ? <SealedStrategies flowIds={sealed} /> : <EmptyFlows />;
 
   const others = flows.filter((flow) => !waiting.includes(flow)).toSorted(byUrgency(now));
 
   return (
     <div className="grid gap-5">
+      {sealed.length > 0 && <SealedStrategies flowIds={sealed} />}
       <SummaryBand flows={flows} now={now} revealed={revealed} opening={opening} onReveal={(next) => void reveal(next)} />
       {waiting.length > 0 && (
         <section aria-label="Waiting for your approval" className="grid gap-5">

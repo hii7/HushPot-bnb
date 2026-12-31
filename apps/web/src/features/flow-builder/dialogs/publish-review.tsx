@@ -16,7 +16,8 @@ type DraftProps = { draft: FlowDraft };
 const EVERYONE = "Everyone";
 
 const PRIVACY_ROWS: readonly { field: PrivateField; label: string }[] = [
-  { field: "addresses", label: "Wallet addresses and timing" },
+  { field: "strategy", label: "The strategy, before it runs" },
+  { field: "addresses", label: "Wallets and timing of a run" },
   { field: "fixed-amount", label: "Fixed amounts" },
   { field: "capped-amount", label: "Amounts your agent fills in" },
   { field: "step-cap", label: "Caps and the pot" },

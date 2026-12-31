@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
-import { ButtonLink } from "@/shared/ui/button";
 import { LogoMark } from "@/shared/ui/logo";
 import { NavyPanel } from "./navy-panel";
 
-type MissingStateProps = { title: string; description: ReactNode; href: string; action: string };
+type MissingStateProps = { title: string; description: ReactNode; action: ReactNode };
 
-export function MissingState({ title, description, href, action }: MissingStateProps) {
+export function MissingState({ title, description, action }: MissingStateProps) {
   return (
     <div className="pt-8 sm:pt-12">
       <NavyPanel className="grid justify-items-start gap-6 rounded-panel p-7 sm:p-14">
@@ -16,9 +15,7 @@ export function MissingState({ title, description, href, action }: MissingStateP
           <h1 className="text-headline">{title}</h1>
           <p className="text-white/90">{description}</p>
         </div>
-        <ButtonLink href={href} variant="secondary">
-          {action}
-        </ButtonLink>
+        {action}
       </NavyPanel>
     </div>
   );

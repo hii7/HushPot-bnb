@@ -14,7 +14,7 @@ export default function FlowsPage() {
     <ProductPage>
       <PageHeader
         title="Flows"
-        description="Every run needs your approval first. Recipients and limits stay locked."
+        description="Your strategies stay sealed until they run. Every run needs your approval first."
         actions={
           <ButtonLink href="/flows/new" icon={<PlusIcon size={16} aria-hidden="true" />}>
             New flow

@@ -27,7 +27,7 @@ export function FlowHeader({ flow, status, isOwner, headingRef, onRun }: FlowHea
             <span className="inline-flex rounded-full ring-1 ring-line">
               <StatusLabel tone={copy.tone}>{copy.label}</StatusLabel>
             </span>
-            {isOwner ? copy.explanation : "Another wallet owns this flow. You can read what is public."}
+            {isOwner ? copy.explanation : "You are the accountant of this flow. You can read its steps and open its payments."}
           </p>
         </div>
         {isOwner && <PrimaryAction status={status} flow={flow} onRun={onRun} />}

@@ -66,7 +66,7 @@ export function OutputCard({ chainIndex, selected }: { chainIndex: number; selec
       </span>
       <NodePlate>
         <AgentLogos />
-        {live ? <span className="font-mono text-ink">/api/mcp/{publishedId}</span> : "Not published"}
+        {live ? <span className="font-mono text-ink">/api/mcp/{publishedId}/…</span> : "Not published"}
       </NodePlate>
     </NodeFrame>
   );

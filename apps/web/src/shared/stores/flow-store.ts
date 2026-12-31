@@ -9,7 +9,7 @@ import type {
   Result,
   RunFailure,
 } from "@hushpot/application";
-import { isOpen, type Flow, type FlowDraft, type Run, type StepInput } from "@hushpot/domain";
+import { isOpen, isSealedFlow, type Flow, type FlowDraft, type Run, type SealedFlow, type StepInput } from "@hushpot/domain";
 import { create } from "zustand";
 import { getContainer } from "@/composition/container";
 import { inOrder } from "./action-queue";
@@ -18,6 +18,7 @@ import { reportFailure, useWalletStore } from "./wallet-store";
 type FlowState = {
   flows: Flow[] | null;
   found: Record<number, Flow | null>;
+  sealed: Record<number, SealedFlow>;
   runs: Record<number, Run[]>;
   transactions: Record<string, string | null>;
   now: number;
@@ -26,6 +27,7 @@ type FlowState = {
   loadFlow: (flowId: number) => Promise<void>;
   loadRuns: (flowId: number) => Promise<void>;
   loadTransaction: (run: Run) => Promise<void>;
+  openStrategies: (flowIds: readonly number[]) => Promise<boolean>;
   openFlows: (flowIds: readonly number[]) => Promise<boolean>;
   openRuns: (flowId: number) => Promise<boolean>;
   rehearse: (draft: FlowDraft) => Promise<Result<bigint, PublishFailure>>;
@@ -66,9 +68,10 @@ export const useFlowStore = create<FlowState>()((set, get) => {
     set((state) => ({ flows: replace(state.flows, flow), found: { ...state.found, [flow.id]: flow } }));
   }
 
-  async function keepOpen(flow: Flow | null): Promise<Flow | null> {
-    const known = flow && get().found[flow.id];
-    if (!flow || !known || !isOpen(known)) return flow;
+  async function keepOpen<Found extends Flow | SealedFlow | null>(flow: Found): Promise<Found | Flow> {
+    if (!flow || isSealedFlow(flow)) return flow;
+    const known = get().found[flow.id];
+    if (!known || !isOpen(known)) return flow;
     const opened = await getContainer().amounts.openFlow(flow);
     return opened.ok ? opened.value : flow;
   }
@@ -93,6 +96,7 @@ export const useFlowStore = create<FlowState>()((set, get) => {
   return {
     flows: null,
     found: {},
+    sealed: {},
     runs: {},
     transactions: {},
     now: 0,
@@ -103,13 +107,21 @@ export const useFlowStore = create<FlowState>()((set, get) => {
       const { flows, clock } = getContainer();
       const list = await reach(async () => Promise.all((await flows.list(account)).map(keepOpen)));
       if (!list || useWalletStore.getState().account !== account) return;
-      set({ flows: list.filter((flow) => flow !== null), now: clock.now() });
+      const sealed = list.filter(isSealedFlow);
+      set((state) => ({
+        flows: list.flatMap((flow) => (isSealedFlow(flow) ? [] : [flow])),
+        sealed: { ...state.sealed, ...Object.fromEntries(sealed.map((flow) => [flow.id, flow])) },
+        now: clock.now(),
+      }));
     },
     loadFlow: async (flowId) => {
+      const { account } = useWalletStore.getState();
       const { flows, clock } = getContainer();
-      const flow = await reach(async () => keepOpen(await flows.find(flowId)));
-      if (flow === undefined) return;
+      const flow = await reach(async () => keepOpen(await flows.find(flowId, account)));
+      if (flow === undefined || useWalletStore.getState().account !== account) return;
+      if (flow && isSealedFlow(flow)) return set((state) => ({ sealed: { ...state.sealed, [flowId]: flow } }));
       set((state) => ({
+        sealed: Object.fromEntries(Object.entries(state.sealed).filter(([id]) => Number(id) !== flowId)),
         found: { ...state.found, [flowId]: flow },
         flows: flow ? replace(state.flows, flow) : state.flows,
         now: clock.now(),
@@ -118,7 +130,8 @@ export const useFlowStore = create<FlowState>()((set, get) => {
     loadRuns: async (flowId) => {
       const { flows, runs } = getContainer();
       const list = await reach(async () => {
-        const flow = get().found[flowId] ?? (await flows.find(flowId));
+        const flow = get().found[flowId] ?? (await flows.find(flowId, useWalletStore.getState().account));
+        if (flow && isSealedFlow(flow)) return undefined;
         return flow ? runs.listByFlow(flow) : [];
       });
       if (list) set((state) => ({ runs: { ...state.runs, [flowId]: list } }));
@@ -128,6 +141,17 @@ export const useFlowStore = create<FlowState>()((set, get) => {
       if (hash !== undefined) {
         set((state) => ({ transactions: { ...state.transactions, [transactionKey(run)]: hash } }));
       }
+    },
+    openStrategies: async (flowIds) => {
+      const { account } = useWalletStore.getState();
+      if (!account) return false;
+      const opened = await getContainer().strategies.openStrategies(account, flowIds);
+      if (!opened.ok) {
+        reportFailure(opened.error);
+        return false;
+      }
+      await Promise.all([get().loadFlows(), ...flowIds.flatMap((id) => [get().loadFlow(id), get().loadRuns(id)])]);
+      return true;
     },
     openFlows: async (flowIds) => {
       for (const flowId of flowIds) {
@@ -184,5 +208,5 @@ export const useFlowStore = create<FlowState>()((set, get) => {
 });
 
 useWalletStore.subscribe((state, previous) => {
-  if (state.account !== previous.account) useFlowStore.setState({ flows: null, found: {}, runs: {} });
+  if (state.account !== previous.account) useFlowStore.setState({ flows: null, found: {}, sealed: {}, runs: {} });
 });

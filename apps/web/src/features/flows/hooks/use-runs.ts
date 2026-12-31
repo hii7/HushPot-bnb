@@ -3,13 +3,15 @@
 import type { Run } from "@hushpot/domain";
 import { useEffect } from "react";
 import { transactionKey, useFlowStore } from "@/shared/stores/flow-store";
+import { useWalletStore } from "@/shared/stores/wallet-store";
 
 export function useRuns(flowId: number): Run[] | undefined {
+  const account = useWalletStore((state) => state.account);
   const loadRuns = useFlowStore((state) => state.loadRuns);
 
   useEffect(() => {
     void loadRuns(flowId);
-  }, [loadRuns, flowId]);
+  }, [loadRuns, flowId, account]);
 
   return useFlowStore((state) => state.runs[flowId]);
 }

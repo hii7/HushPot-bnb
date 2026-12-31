@@ -7,6 +7,7 @@ import {
   type FlowReader,
   type FundsReader,
   type RunReader,
+  type StrategyOpener,
   type WalletConnector,
 } from "@hushpot/application";
 import {
@@ -16,6 +17,7 @@ import {
   createReader,
   FlowGateway,
   LocalNames,
+  LocalStrategyKeys,
   resolveDeployment,
   systemClock,
   Transactions,
@@ -34,10 +36,12 @@ function createContainer(target: Deployment) {
   const browser = new BrowserWallet(target, (window as { ethereum?: InjectedProvider }).ethereum);
   const zama = new ZamaClient(target, reader, browser);
   const transactions = new Transactions(reader, browser);
-  const names = new LocalNames(window.localStorage, `${target.chainId}.${target.hushPot}`);
-  const chainFlows = new ChainFlows(target, reader, names, zama);
+  const scope = `${target.chainId}.${target.hushPot}`;
+  const names = new LocalNames(window.localStorage, scope);
+  const strategyKeys = new LocalStrategyKeys(window.localStorage, scope);
+  const chainFlows = new ChainFlows(target, reader, names, strategyKeys, zama);
   const chainFunds = new ChainFunds(target, reader, zama, transactions);
-  const gateway = new FlowGateway(target, reader, zama, transactions);
+  const gateway = new FlowGateway(target, reader, zama, transactions, strategyKeys);
 
   return {
     clock: systemClock,
@@ -45,6 +49,7 @@ function createContainer(target: Deployment) {
     flows: chainFlows as FlowReader,
     runs: chainFlows as RunReader,
     amounts: chainFlows as AmountOpener,
+    strategies: chainFlows as StrategyOpener,
     funds: chainFunds as FundsReader,
     fees: chainFunds as FeeReader,
     mint: chainFunds.mint.bind(chainFunds),

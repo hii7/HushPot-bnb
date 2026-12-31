@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 import { BrandLogo } from "@/shared/brand/brand-logo";
 import { AGENT_BRANDS, type BrandName } from "@/shared/brand/brands";
 import { useFlowStore } from "@/shared/stores/flow-store";
+import { useOwnSealed } from "@/shared/stores/use-own-sealed";
 import { ButtonLink } from "@/shared/ui/button";
 import { SelectField } from "@/shared/ui/field";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { SealedStrategies } from "@/shared/wallet/sealed-strategies";
 import { WalletGate } from "@/shared/wallet/wallet-gate";
 import { ClientSwitch } from "./client-switch";
 import { SetupPanel } from "./setup-panel";
@@ -60,13 +62,14 @@ function ActiveFlowConnection({ flows, initial, client, onClientChange }: Active
         ))}
       </SelectField>
       <ClientSwitch value={client} onChange={onClientChange} />
-      <SetupPanel client={client} flowId={selected.id} />
+      <SetupPanel client={client} flow={selected} />
     </div>
   );
 }
 
 function OwnFlowConnection({ client, onClientChange }: ClientChoice) {
   const flows = useFlowStore((state) => state.flows);
+  const sealed = useOwnSealed();
   const now = useFlowStore((state) => state.now);
   const loadFlows = useFlowStore((state) => state.loadFlows);
 
@@ -78,7 +81,7 @@ function OwnFlowConnection({ client, onClientChange }: ClientChoice) {
   const first = active?.[0];
 
   if (!active) return <FlowConnectionSkeleton />;
-  if (!first) return <NoActiveFlow />;
+  if (!first) return sealed.length > 0 ? <SealedStrategies flowIds={sealed} /> : <NoActiveFlow />;
   return <ActiveFlowConnection flows={active} initial={first} client={client} onClientChange={onClientChange} />;
 }
 

@@ -17,10 +17,10 @@ export function PublishedPanel({ flowId }: { flowId: number }) {
           <BrandLogo name="mcp" size={36} />
           <AgentLogos size={24} />
         </span>
-        <span className="font-mono text-sm">/api/mcp/{flowId}</span>
+        <span className="font-mono text-sm">/api/mcp/{flowId}/…</span>
       </div>
       <p className="text-sm text-slate">
-        The amounts are stored encrypted. Your agent needs your approval before each run.
+        The strategy and its amounts are stored encrypted. Your agent needs your approval before each run.
       </p>
       <div className="grid gap-2">
         <ButtonLink variant="secondary" href={`/flows/${flowId}`}>

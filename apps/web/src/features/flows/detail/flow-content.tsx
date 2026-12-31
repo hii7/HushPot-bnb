@@ -18,6 +18,12 @@ import { RunHistory } from "./run-history";
 import { ShortfallWarning } from "./shortfall-warning";
 import { StepItem } from "./step-item";
 
+function describePrivacy({ lastRunAt }: Flow): string {
+  return lastRunAt === null
+    ? "Locked, and sealed on chain until the first run."
+    : "Locked. The first run made the wallets and order public.";
+}
+
 export function FlowContent({ flow }: { flow: Flow }) {
   const now = useFlowStore((state) => state.now);
   const openFlows = useFlowStore((state) => state.openFlows);
@@ -61,7 +67,7 @@ export function FlowContent({ flow }: { flow: Flow }) {
           />
         </div>
         <div className={DETAIL_AREAS.main}>
-          <Panel title="Steps" note="They run in this order. Recipients and limits are locked.">
+          <Panel title="Steps" note={describePrivacy(flow)}>
             <ol>
               {flow.steps.map((step) => (
                 <StepItem key={step.id} step={step} flowId={flow.id} revealed={revealed} />

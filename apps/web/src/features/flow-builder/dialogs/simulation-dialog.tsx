@@ -59,7 +59,7 @@ export function SimulationDialog({ onExport, onClose }: SimulationDialogProps) {
             ))}
           </ul>
           <p className="rounded-control bg-seal-soft px-4 py-3 text-sm">
-            The contract enforces these, not the AI. The MCP server holds no key and returns an unsigned transaction.
+            The contract enforces these, not the AI. The MCP server holds no wallet key and returns an unsigned transaction.
           </p>
         </section>
       </div>

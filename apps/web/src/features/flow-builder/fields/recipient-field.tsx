@@ -12,7 +12,7 @@ export function RecipientField({ name, value, onChange }: RecipientFieldProps) {
       name={name}
       value={isAddress(value) ? value : null}
       onChange={(address) => onChange(address ?? NO_RECIPIENT)}
-      hint="Locked once published. Addresses are always public."
+      hint="Locked once published. Sealed until the first run."
     />
   );
 }
