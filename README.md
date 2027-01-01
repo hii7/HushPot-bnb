@@ -15,6 +15,8 @@
 
 <p align="center">
   <a href="https://hushpot-privacy.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live demo on Vercel" /></a>
+  <a href="https://youtu.be/Z_x4diVsh7k"><img src="https://img.shields.io/badge/Demo_Video-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Demo video on YouTube" /></a>
+  <a href="https://youtu.be/6-9YLHOMWok"><img src="https://img.shields.io/badge/Pitch_Video-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Pitch video on YouTube" /></a>
   <a href="https://hushpot-privacy.vercel.app/docs"><img src="https://img.shields.io/badge/Docs-23_pages-2F5BE8?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Docs with 23 pages" /></a>
   <a href="https://hushpot-privacy.vercel.app/docs/agents/connect"><img src="https://img.shields.io/badge/MCP-One_URL_per_flow-2F5BE8?style=for-the-badge&logo=modelcontextprotocol&logoColor=white" alt="One MCP URL per flow" /></a>
   <a href="https://testnet.bscscan.com/address/0xbf3d52f50db15e30e3f17d9acc821211fef75b61"><img src="https://img.shields.io/badge/BNB_Chain-Testnet-F0B90B?style=for-the-badge&logo=bnbchain&logoColor=black" alt="BNB Chain testnet" /></a>
@@ -48,6 +50,27 @@ HushPot lets an AI agent move stablecoins for you without learning how much. You
 **Live demo: <https://hushpot-privacy.vercel.app>** (connect a browser wallet, choose a [template](https://hushpot-privacy.vercel.app/templates), then **Fill with test data**).
 
 > **Testnet only. The contracts are not audited.** Test USDC has no value. Do not use real money.
+
+---
+
+## Watch the videos
+
+<table>
+<tr>
+<td width="50%" align="center">
+  <a href="https://youtu.be/Z_x4diVsh7k"><img src="https://i.ytimg.com/vi/Z_x4diVsh7k/maxresdefault.jpg" alt="Watch the HushPot demo video on YouTube" width="100%" /></a>
+  <br /><b><a href="https://youtu.be/Z_x4diVsh7k">Demo video</a></b> · 2:21
+  <br />The live site and a real AI agent in a terminal
+</td>
+<td width="50%" align="center">
+  <a href="https://youtu.be/6-9YLHOMWok"><img src="https://i.ytimg.com/vi/6-9YLHOMWok/maxresdefault.jpg" alt="Watch the HushPot pitch video on YouTube" width="100%" /></a>
+  <br /><b><a href="https://youtu.be/6-9YLHOMWok">Pitch video</a></b> · 2:13
+  <br />The problem, the idea and what is proven so far
+</td>
+</tr>
+</table>
+
+<sub>The demo was recorded on the live site and on BSC testnet. Waits are cut. The Bridge arrival and Private Earn in it are simulated.</sub>
 
 ---
 
@@ -152,7 +175,7 @@ Drop the Private Earn card on the canvas. It deposits USDT into Aave through Pri
 
 | Question | Where to see it |
 | --- | --- |
-| Does it work? | [Live demo](https://hushpot-privacy.vercel.app), and a [run on BSC testnet](https://testnet.bscscan.com/tx/0x511de338e84fe418f4e062912527ff0b7d2589e39365f0fa3da1c5cacbed314e) that an AI agent started through MCP. |
+| Does it work? | [Demo video](https://youtu.be/Z_x4diVsh7k), [live demo](https://hushpot-privacy.vercel.app), and a [run on BSC testnet](https://testnet.bscscan.com/tx/0x511de338e84fe418f4e062912527ff0b7d2589e39365f0fa3da1c5cacbed314e) that an AI agent started through MCP. |
 | Is confidentiality at the heart of it? | Limits, pot, requested amounts and payments are all encrypted `euint64` values, and the key to each strategy is an encrypted `euint256`. The contract compares and moves amounts without decrypting. See [Zama Integration](#zama-integration). |
 | Where is NEAR Intents used? | On the Bridge card of the canvas: more than 150 tokens on 31 chains become private USDC that pays the team. The quote is live, the arrival is simulated with test USDC, and turning it into cUSDC is a real transaction on BSC testnet. Confidential mode is built in, waits for a partner key and is not tested with one. See [NEAR Intents Integration](#near-intents-integration). |
 | Can others copy my strategy? | Not before it runs. The contract holds an encrypted copy and a fingerprint, and the key to it is a Zama ciphertext. See [How a strategy stays private](#how-a-strategy-stays-private). |
@@ -614,10 +637,7 @@ Not built yet:
 - [x] Guided tour from the Profile page to the receipt
 - [x] Live demo on Vercel
 - [x] Docs with clips, search and raw Markdown
-- [ ] Demo video
-- [ ] Private Earn on BNB mainnet
-- [ ] Confidential quotes in Bridge, with a NEAR Intents partner key
-- [ ] Real arrivals from other chains on BNB mainnet
+- [x] [Demo video](https://youtu.be/Z_x4diVsh7k) and [pitch video](https://youtu.be/6-9YLHOMWok)
 
 ---
 
@@ -630,6 +650,8 @@ Not built yet:
 | **Built on** | Zama FHEVM and ERC-7984, Privacy Pools v2, NEAR Intents, Model Context Protocol |
 | **Network** | BSC testnet, and a local copy of BNB mainnet for Private Earn |
 | **Live demo** | <https://hushpot-privacy.vercel.app> |
+| **Demo video** | <https://youtu.be/Z_x4diVsh7k> |
+| **Pitch video** | <https://youtu.be/6-9YLHOMWok> |
 
 ---
 
