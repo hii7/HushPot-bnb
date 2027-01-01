@@ -5,6 +5,7 @@ import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CopyIconButton } from "./copy-icon-button";
 import { DocsClip } from "./docs-clip";
+import { DocsVideo, videoIdOf } from "./docs-video";
 import { headingId } from "./model/headings";
 
 function textOf(node: ReactNode): string {
@@ -30,7 +31,10 @@ const COMPONENTS: Components = {
     if (only?.type === "element" && only.tagName === "img") return children;
     return <p className="mt-5 text-pretty text-ink/80">{children}</p>;
   },
-  img: ({ src, alt }) => <DocsClip name={String(src)} caption={alt ?? ""} />,
+  img: ({ src, alt = "" }) => {
+    const video = videoIdOf(String(src));
+    return video ? <DocsVideo id={video} caption={alt} /> : <DocsClip name={String(src)} caption={alt} />;
+  },
   a: ({ href = "", children }) => (
     <Link
       href={href}
