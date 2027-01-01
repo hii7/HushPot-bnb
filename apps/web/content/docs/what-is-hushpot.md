@@ -4,6 +4,14 @@ HushPot runs private stablecoin orchestration strategies for AI agents. You draw
 
 It runs on BSC testnet with test money. The contracts are not audited, so do not use real funds.
 
+## Watch the videos
+
+The demo shows the live site and a real AI agent in a terminal, on BSC testnet. Waits are cut. The Bridge arrival and Private Earn in it are simulated.
+
+![Demo video: from a template to an AI agent that runs the flow, 2:21](https://youtu.be/Z_x4diVsh7k)
+
+![Pitch video: the problem, the idea and what is proven so far, 2:13](https://youtu.be/6-9YLHOMWok)
+
 ## What you can do with HushPot
 
 - **Bring money in from 31 chains.** More than 150 tokens can become private USDC that pays your team, through NEAR Intents. The quote is live, the arrival is simulated with test USDC, and making it private is a real transaction on BSC testnet. See [Bridge with NEAR Intents](/docs/bridge/overview).
